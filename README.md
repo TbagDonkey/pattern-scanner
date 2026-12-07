@@ -1,0 +1,56 @@
+# Pattern Scanner
+
+Scans a crypto watchlist every 15 minutes on GitHub Actions and posts chart-pattern alerts to Discord.
+
+- **Timeframes:** 15m, 30m, 1h, 2h, 4h, 12h, 1D, 2D, 3D, 1W, 1M. Each one is only rescanned when its candle closes.
+- **Patterns:** double and triple tops/bottoms, head & shoulders and inverse H&S (with the cloned neckline), rectangles (ranges, with targets both ways), and regular RSI divergences (70/30).
+- **Lifecycle alerts:** forming → **confirmed** (neckline broken) → **near target** (85% of the measured move) → target hit / invalidated (highs or right shoulder lost).
+- **Cross-exchange confluence:** each alert shows how many exchanges and markets (perp and spot) show the same pattern, and which ones don't.
+- **Flags:** 🔥 the pattern itself is an RSI divergence · ⚠️ counter-trend on that timeframe (12/25 EMA plus 200 EMA).
+- **LOG.md:** rewritten every run with every live setup, so you can open it on your phone at any time.
+
+## Setup (about 10 minutes)
+
+1. **Create a repo** on GitHub (public is recommended, see *Minutes* below) and upload everything in this folder, including the hidden `.github` folder.
+2. **Discord webhooks:** in Discord, open Server settings → Integrations → Webhooks → New Webhook → pick the channel → Copy Webhook URL. Make one per channel.
+3. **Add the secrets:** in the repo, open Settings → Secrets and variables → Actions → New repository secret:
+   - `DISCORD_WEBHOOK_FORMING` → #patterns-forming (2h+ setups still forming)
+   - `DISCORD_WEBHOOK_CONFIRMED` → #patterns-confirmed (neckline breaks, near target, target hit, invalidated)
+   - `DISCORD_WEBHOOK_MOMENTUM` → #zones-momentum (15m/30m/1h setups and RSI divs tied to a live HTF setup)
+   - `DISCORD_WEBHOOK_LOG` → #bot-log (venue status, errors, crashes, daily check-in)
+4. **Allow the workflow to save the log:** open Settings → Actions → General → Workflow permissions → **Read and write**.
+5. **First run:** open the Actions tab → *Pattern scan* → Run workflow and tick **Scan every timeframe now**. The first message in Discord lists which exchanges GitHub's servers can reach.
+
+After that it runs on its own every 15 minutes.
+
+## Things to know
+
+- **Geo-blocks:** GitHub runs on US servers. Bybit, Binance, OKX and possibly Hyperliquid refuse US connections, so on GitHub the scanner falls back to whichever venues answer (Bitget, Coinbase, Kraken and so on). The venue status message tells you which. On a UK machine (PC, Pi, VPS) everything works and Bybit becomes the primary again. Moving there is a single setting (see *Running at home*).
+- **Watchlist:** Bybit USDT perps over 8M 24h volume, refreshed daily. If Bybit is unreachable, the next source in `config.yaml → screener` is used.
+- **Low-timeframe noise control:** 15m/30m/1h setups and RSI divs only alert when the coin has a live 2h+ setup. RSI divs are labelled either *Entry confluence* (same direction as the HTF setup) or *Reversal at target* (opposite direction while the HTF setup is near its target).
+- **First run:** existing setups are recorded quietly. Only events from the last few candles alert, so you don't get hundreds of old pings.
+- **2D / 3D candles** are built from daily candles. If they don't line up with TradingView, change `anchors` in `config.yaml` by a day.
+- **Minutes:** public repos get unlimited Actions minutes. Private repos get 2,000 a month, which isn't enough for a 15-minute schedule; on a private repo, change the cron to every 30 minutes and drop 15m.
+- **Not in v1:** flags/pennants, wedges, POC and HTF S/R alerts, and the TradingView indexes (USDT.D, TOTAL, OTHERS).
+
+## Tuning
+
+Everything is in `config.yaml`: pivot size, how equal tops must be (in ATR), minimum pattern height, H&S shoulder symmetry, rectangle tolerance, the near-target threshold, the confluence tolerance, and which patterns alert while forming.
+
+## Running at home instead
+
+```bash
+pip install -r requirements.txt
+export DISCORD_WEBHOOK_CONFIRMED=...   # plus _FORMING, _MOMENTUM, _LOG
+python -m scanner.main            # one run; schedule it with cron or Task Scheduler every 15 min
+python -m scanner.main --dry-run --all --coins BTC,ETH   # print alerts instead of posting
+```
+
+You can also keep GitHub as the scheduler but run the job on your own machine: add a *self-hosted runner* (Settings → Actions → Runners) and change `runs-on: ubuntu-latest` to `runs-on: self-hosted`. That puts the scanner on a UK IP with no other changes.
+
+## Tests
+
+```bash
+python -m pytest -q tests                                                 # detector tests on synthetic charts
+PYTHONPATH=tests/fake_ccxt:. python -m scanner.main --dry-run --all       # full offline run with simulated exchanges
+```

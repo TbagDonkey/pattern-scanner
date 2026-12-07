@@ -1,0 +1,61 @@
+name: Pattern scan
+
+on:
+  schedule:
+    - cron: "2,17,32,47 * * * *"   # every 15 min, just after each 15m candle closes (GitHub may start a few minutes late)
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Scan every timeframe now"
+        type: boolean
+        default: false
+      coins:
+        description: "Optional coin list, e.g. BTC,ETH,SOL"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pattern-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Scan
+        env:
+          DISCORD_WEBHOOK_FORMING: ${{ secrets.DISCORD_WEBHOOK_FORMING }}
+          DISCORD_WEBHOOK_CONFIRMED: ${{ secrets.DISCORD_WEBHOOK_CONFIRMED }}
+          DISCORD_WEBHOOK_MOMENTUM: ${{ secrets.DISCORD_WEBHOOK_MOMENTUM }}
+          DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
+          SCAN_ALL: ${{ inputs.all }}
+          SCAN_COINS: ${{ inputs.coins }}
+        run: |
+          ARGS=()
+          if [ "$SCAN_ALL" = "true" ]; then ARGS+=(--all); fi
+          if [ -n "$SCAN_COINS" ]; then ARGS+=(--coins "$SCAN_COINS"); fi
+          python -m scanner.main "${ARGS[@]}"
+
+      - name: Save log and state
+        if: always()
+        run: |
+          git config user.name "pattern-scanner"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LOG.md state/state.json
+          git diff --staged --quiet && exit 0
+          git commit -q -m "scan $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase -q || true
+          git push -q
