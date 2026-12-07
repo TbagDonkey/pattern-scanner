@@ -73,6 +73,9 @@ def main(argv=None):
     discord = Discord({ch: os.environ.get(f"DISCORD_WEBHOOK_{ch.upper()}") for ch in CHANNELS},
                       dry_run=args.dry_run, log=log)
     errors: list[str] = []
+    if not args.dry_run and not any(discord.hooks.values()):
+        log("no Discord webhook secrets set yet; skipping so the first real run still alerts")
+        return 0
 
     # ---------- exchanges
     hub = Hub(cfg, log=log).probe()
