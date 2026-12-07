@@ -1,0 +1,95 @@
+# Pattern scanner settings. Edit on GitHub and the next run picks the changes up.
+
+timeframes: [15m, 30m, 1h, 2h, 4h, 12h, 1d, 2d, 3d, 1w, 1M]
+
+channels:
+  # #patterns-forming  (DISCORD_WEBHOOK_FORMING): 2h+ setups still forming
+  # #patterns-confirmed (DISCORD_WEBHOOK_CONFIRMED): 2h+ neckline breaks, near target, target hit, invalidated
+  # #zones-momentum    (DISCORD_WEBHOOK_MOMENTUM): 15m/30m/1h setups + RSI divs tied to a live HTF setup
+  # #bot-log           (DISCORD_WEBHOOK_LOG): venue status, errors, daily check-in
+  main_tfs: [2h, 4h, 12h, 1d, 2d, 3d, 1w, 1M]
+  ltf_tfs: [15m, 30m, 1h]
+
+alerts:
+  forming_types: [hs, rect]          # also ping while forming (H&S for the cloned-neckline entry, ranges to plot)
+  forming_tfs: [4h, 12h, 1d, 2d, 3d, 1w, 1M]
+  ltf_require_htf: true              # 15m/30m/1h setups only alert when the coin has a live 2h+ setup
+  div_tfs: [15m, 30m]                # RSI divs alert only as entry / reversal confluence for a live HTF setup
+
+# 2D / 3D candles are built from daily candles from this anchor date (UTC).
+# If they don't line up with TradingView's 2D/3D candles, change the date by one day at a time.
+anchors:
+  2d: "1970-01-01"
+  3d: "1970-01-01"
+resample_always: [2d, 3d]
+
+lookback:   # candles analysed per timeframe
+  15m: 300
+  30m: 300
+  1h: 300
+  2h: 300
+  4h: 300
+  12h: 250
+  1d: 250
+  2d: 200
+  3d: 200
+  1w: 150
+  1M: 80
+
+detection:
+  pivot: 5               # bars either side of a swing high/low
+  pivot_by_tf: {1w: 3, 1M: 2}
+  eq_atr: 0.75           # double/triple top highs must match within this many ATR
+  min_height_atr: 2.0
+  head_min_atr: 0.4
+  shoulder_sym: 0.6
+  hs_break_atr: 0.1      # H&S confirms on a wick through the neckline (no close needed)
+  rect_tol_atr: 1.0
+  rect_min_height_atr: 2.5
+  rect_min_bars: 15
+  near_target: 0.15      # "near target" when 85% of the measured move is done
+  fresh_bars: 3
+  rsi_ob: 70
+  rsi_os: 30
+
+confluence:
+  tolerance: 0.006       # necklines within 0.6% (relative to price) count as the same pattern
+  venues: null           # null = every reachable venue below
+
+# Watchlist: Bybit USDT perps over 8M 24h volume, refreshed daily. Fallback sources are used
+# if Bybit can't be reached (GitHub's servers are in the US, where Bybit/Binance/OKX block access).
+screener:
+  refresh_hours: 24
+  max_coins: 200
+  sources:
+    - {venue: bybit_perp, min_quote_volume: 8000000}
+    - {venue: binance_perp, min_quote_volume: 15000000}
+    - {venue: okx_perp, min_quote_volume: 8000000}
+    - {venue: bitget_perp, min_quote_volume: 8000000}
+    - {venue: hyperliquid_perp, min_quote_volume: 3000000}
+  include: []            # always scan these
+  exclude: []
+  fallback_coins: [BTC, ETH, SOL, XRP, DOGE, BNB, ADA, LINK, AVAX, SUI, LTC, DOT, NEAR, APT, ARB, OP, INJ, TIA, SEI, WIF, PEPE, BONK, AAVE, UNI, ENA, TAO, HYPE, ONDO, FET, RENDER]
+
+# First reachable perp and first reachable spot (that list the coin) are scanned in full.
+# Every other reachable venue is checked on demand when an alert fires, for the confluence score.
+scan:
+  perp: [bybit_perp, binance_perp, okx_perp, bitget_perp, hyperliquid_perp]
+  spot: [bybit_spot, binance_spot, okx_spot, coinbase_spot, kraken_spot]
+
+venues:
+  - {id: bybit_perp,       exchange: bybit,       type: swap, quote: [USDT],      label: Bybit perp,       tv: BYBIT,    tv_suffix: .P}
+  - {id: binance_perp,     exchange: binance,     type: swap, quote: [USDT],      label: Binance perp,     tv: BINANCE,  tv_suffix: .P}
+  - {id: okx_perp,         exchange: okx,         type: swap, quote: [USDT],      label: OKX perp,         tv: OKX,      tv_suffix: .P}
+  - {id: bitget_perp,      exchange: bitget,      type: swap, quote: [USDT],      label: Bitget perp,      tv: BITGET,   tv_suffix: .P}
+  - {id: hyperliquid_perp, exchange: hyperliquid, type: swap, quote: [USDC],      label: Hyperliquid perp}
+  - {id: bybit_spot,       exchange: bybit,       type: spot, quote: [USDT],      label: Bybit spot,       tv: BYBIT}
+  - {id: binance_spot,     exchange: binance,     type: spot, quote: [USDT],      label: Binance spot,     tv: BINANCE}
+  - {id: okx_spot,         exchange: okx,         type: spot, quote: [USDT],      label: OKX spot,         tv: OKX}
+  - {id: coinbase_spot,    exchange: coinbase,    type: spot, quote: [USD, USDC], label: Coinbase spot,    tv: COINBASE}
+  - {id: kraken_spot,      exchange: kraken,      type: spot, quote: [USD, USDT], label: Kraken spot,      tv: KRAKEN}
+
+max_runtime_minutes: 18
+retention_days: 7
+state_file: state/state.json
+log_file: LOG.md
