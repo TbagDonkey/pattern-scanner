@@ -237,7 +237,7 @@ def main(argv=None):
         fresh_stk = [txt for _, txt in stk if txt not in seen]
         rec["stacks"] = [txt for _, txt in stk]
         if alert and tf in ltf_tfs and cfg["alerts"].get("ltf_require_htf", True) and not stk:
-            ctx = htf_context(coin)
+            ctx = None if cfg["alerts"].get("ltf_only_stacks", True) else htf_context(coin)
             if not ctx:
                 alert = None
             else:

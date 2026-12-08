@@ -33,11 +33,15 @@ After that it runs on its own every 15 minutes.
 
 - **Geo-blocks:** GitHub runs on US servers. Bybit, Binance, OKX and possibly Hyperliquid refuse US connections, so on GitHub the scanner falls back to whichever venues answer (Bitget, Coinbase, Kraken and so on). The venue status message tells you which. On a UK machine (PC, Pi, VPS) everything works and Bybit becomes the primary again. Moving there is a single setting (see *Running at home*).
 - **Watchlist:** Bybit USDT perps over 8M 24h volume, refreshed daily. If Bybit is unreachable, the next source in `config.yaml → screener` is used.
-- **Low-timeframe noise control:** 15m/30m/1h setups and RSI divs only alert when the coin has a live 2h+ setup. RSI divs are labelled either *Entry confluence* (same direction as the HTF setup) or *Reversal at target* (opposite direction while the HTF setup is near its target).
+- **Low-timeframe noise control:** 15m/30m/1h setups only alert when they stack onto a higher-timeframe play (in its pullback zone, a flag in its direction, a reversal at its target, or at a range edge). RSI divs are labelled either *Entry confluence* (same direction as the HTF setup) or *Reversal at target* (opposite direction while the HTF setup is near its target).
 - **First run:** existing setups are recorded quietly. Only events from the last few candles alert, so you don't get hundreds of old pings.
 - **2D / 3D candles** are built from daily candles. If they don't line up with TradingView, change `anchors` in `config.yaml` by a day.
 - **Minutes:** public repos get unlimited Actions minutes. Private repos get 2,000 a month, which isn't enough for a 15-minute schedule; on a private repo, change the cron to every 30 minutes and drop 15m.
 - **Not yet:** wedges, POC and HTF S/R alerts, and the TradingView indexes (USDT.D, TOTAL, OTHERS).
+
+## See it on TradingView
+
+`tradingview/pattern_scanner.pine` draws the same setups with the same rules and defaults: legs, neckline, cloned neckline, flag lines, target, invalidation and live status labels. In TradingView on desktop or web, open Pine Editor → New → paste the file → Save → Add to chart. If you change a setting in `config.yaml`, change the matching input in the indicator so they stay in step.
 
 ## Tuning
 
