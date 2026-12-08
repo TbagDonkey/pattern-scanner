@@ -75,7 +75,8 @@ def _sane(pl: dict) -> bool:
     return stop < lo <= hi < tgt if pl["side"] == "Long" else tgt < lo <= hi < stop
 
 
-def build(state: dict, now: int, main_tfs: list[str], stop_buffer_pct: float = 0.3) -> list[dict]:
+def build(state: dict, now: int, main_tfs: list[str], stop_buffer_pct: float = 0.3,
+          range_max_tf: str = "3d") -> list[dict]:
     """Every live 2h+ setup as a row (CSV columns plus _raw values used by the Discord board)."""
     px = state.get("px", {})
     rank = {tf: i for i, tf in enumerate(ORDER)}
@@ -84,6 +85,8 @@ def build(state: dict, now: int, main_tfs: list[str], stop_buffer_pct: float = 0
         q = rec.get("p")
         if not q or rec["status"] not in STATUS or rec["tf"] not in main_tfs or q["type"] not in REVERSALS:
             continue
+        if q["type"] == "rect" and q["dir"] == "range" and rank[rec["tf"]] > rank.get(range_max_tf, 99):
+            continue  # unbroken weekly / monthly ranges: stops too far away to be a plan
         price = (px.get(rec["coin"]) or {}).get("c")
         for pl in _plans(q, rec["status"]):
             if not _sane(pl):

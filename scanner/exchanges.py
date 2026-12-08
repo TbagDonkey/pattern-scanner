@@ -14,6 +14,31 @@ PER_CALL = {"bybit": 1000, "binance": 1500, "okx": 300, "bitget": 1000, "gate": 
 STABLES = {"USDT", "USDC", "USDE", "FDUSD", "DAI", "TUSD", "USDD", "PYUSD", "BUSD", "USD1", "RLUSD", "USDS"}
 
 
+NON_CRYPTO_WORDS = {"equity", "equities", "stock", "stocks", "tradfi", "commodity", "commodities", "fx", "forex",
+                    "metal", "metals", "rwa", "xstock", "xstocks"}
+
+
+def is_crypto(m: dict) -> bool:
+    """False for stock / commodity / FX perps that exchanges list next to crypto (OKX, Bitget, Binance, Hyperliquid)."""
+    info = m.get("info") or {}
+    cat = info.get("instCategory")                        # OKX: 1 crypto, 3 equity, 4 commodity, 5 FX, 6 debt
+    if cat not in (None, "", "1", 1):
+        return False
+    if str(info.get("isRwa", "")).upper() in ("YES", "TRUE", "1"):  # Bitget RWA / stock futures
+        return False
+    ut = str(info.get("underlyingType", "")).upper()      # Binance: COIN / INDEX / PREMARKET are crypto
+    if ut and ut not in ("COIN", "INDEX", "PREMARKET"):
+        return False
+    for k in ("symbolType", "contractType", "underlyingSubType", "marketType", "productType"):
+        v = info.get(k)
+        for x in (v if isinstance(v, list) else [v]):
+            if isinstance(x, str) and set(re.split(r"[^a-z]+", x.lower())) & NON_CRYPTO_WORDS:
+                return False
+    if ":" in str(m.get("id", "")) or ":" in str(m.get("base", "")):  # Hyperliquid HIP-3 dexes (xyz:TSLA)
+        return False
+    return True
+
+
 def norm_base(base: str) -> str:
     """1000PEPE / kPEPE / 1000000MOG -> PEPE / MOG so the same coin matches on every exchange."""
     b = re.sub(r"^(10+|1M)(?=[A-Z])", "", base)
@@ -51,6 +76,14 @@ class Hub:
         self.ex: dict[str, ccxt.Exchange] = {}
         self.ex_error: dict[str, str] = {}
         self.prefer_resample = set(cfg.get("resample_always", ["2d", "3d"]))
+        self.non_crypto = {c.upper() for c in cfg.get("screener", {}).get("non_crypto", [])}
+        self.flagged: set[str] = set()   # coins an exchange marks as stocks / commodities / FX
+
+    def blocked(self, coin: str) -> bool:
+        """Listed in config, or flagged as non-crypto and not listed as crypto on any reachable venue."""
+        if coin in self.non_crypto:
+            return True
+        return coin in self.flagged and not any(coin in v.index for v in self.venues.values() if v.reachable)
 
     # ---------- setup
     def _make(self, name: str):
@@ -98,6 +131,9 @@ class Hub:
                 continue
             key = norm_base(m["base"])
             if key in STABLES:
+                continue
+            if not is_crypto(m) or key in self.non_crypto:
+                self.flagged.add(key)
                 continue
             cur = v.index.get(key)
             # prefer the first quote listed in config (e.g. USDT over USDC)

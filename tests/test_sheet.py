@@ -71,3 +71,29 @@ def test_board_edits_in_place(monkeypatch):
     calls.clear()
     board.sync("https://discord/webhook", p2, st)
     assert calls == []                       # nothing changed: no calls
+
+
+def test_crypto_filter():
+    import importlib.util
+    import os
+    import sys
+    if importlib.util.find_spec("ccxt") is None:  # offline: use the fake exchange module
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "fake_ccxt"))
+    from scanner.exchanges import is_crypto
+    assert is_crypto({"id": "BTC-USDT-SWAP", "base": "BTC", "info": {"instCategory": "1"}})
+    assert not is_crypto({"id": "TSLA-USDT-SWAP", "base": "TSLA", "info": {"instCategory": "3"}})
+    assert not is_crypto({"id": "XAUUSDT", "base": "XAU", "info": {"isRwa": "YES"}})
+    assert not is_crypto({"id": "AAPLUSDT", "base": "AAPL", "info": {"underlyingType": "EQUITY"}})
+    assert not is_crypto({"id": "NVDAUSDT", "base": "NVDA", "info": {"contractType": "TRADIFI_PERPETUAL"}})
+    assert is_crypto({"id": "ETHUSDT", "base": "ETH", "info": {"underlyingType": "COIN", "contractType": "PERPETUAL"}})
+    assert not is_crypto({"id": "xyz:TSLA", "base": "XYZ:TSLA", "info": {}})
+
+
+def test_no_htf_range_plans():
+    st = {"px": {"A": {"c": 9.0}}, "patterns": {
+        "w": _rec("A", "1w", "forming", dict(type="rect", dir="range", name="Rectangle", top=10, bottom=8,
+                                             target=None, target_down=6, invalid=float("nan"))),
+        "d": _rec("A", "1d", "forming", dict(type="rect", dir="range", name="Rectangle", top=10, bottom=8,
+                                             target=None, target_down=6, invalid=float("nan")))}}
+    rows = sheet.build(st, 0, ["1d", "1w"])
+    assert {r["TF"] for r in rows} == {"1D"}
