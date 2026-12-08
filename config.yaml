@@ -98,6 +98,13 @@ venues:
   - {id: coinbase_spot,    exchange: coinbase,    type: spot, quote: [USD, USDC], label: Coinbase spot,    tv: COINBASE}
   - {id: kraken_spot,      exchange: kraken,      type: spot, quote: [USD, USDT], label: Kraken spot,      tv: KRAKEN}
 
+# SETUPS.csv: running list of live setups (entry zone, stop, target, R:R), rewritten every run.
+# Pull it into Google Sheets with =IMPORTDATA("https://raw.githubusercontent.com/TbagDonkey/pattern-scanner/main/SETUPS.csv")
+sheet:
+  file: SETUPS.csv
+  tfs: [2h, 4h, 12h, 1d, 2d, 3d, 1w, 1M]
+  stop_buffer_pct: 0.3   # stop sits this % beyond the highs / right shoulder / opposite range edge
+
 max_runtime_minutes: 18
 retention_days: 7
 state_file: state/state.json

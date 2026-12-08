@@ -45,7 +45,9 @@ def write(path: str, state: dict, meta: dict, main_tfs: list[str]):
         for p in rows[:150]:
             q = p["p"]
             d = {"bear": "🔴", "bull": "🟢", "range": "⚪"}[q["dir"]]
-            neck = f"{fmt(q['bottom'])}–{fmt(q['top'])}" if q["type"] == "rect" else fmt(q["neck"])
+            ni = q.get("neck_info") or {}
+            neck = (f"{fmt(q['bottom'])}–{fmt(q['top'])}" if q["type"] == "rect"
+                    else fmt(ni["at_break"]) if q["type"] == "hs" and ni.get("at_break") is not None else fmt(q["neck"]))
             tgt = (f"↑{fmt(q['target_up'])} ↓{fmt(q['target_down'])}" if q["type"] == "rect" and q["dir"] == "range"
                    else fmt(q["target"]))
             c = p.get("conf")
