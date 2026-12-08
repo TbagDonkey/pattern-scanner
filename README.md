@@ -15,6 +15,10 @@ Scans a crypto watchlist every 15 minutes on GitHub Actions and posts chart-patt
 - **Flags:** 🔥 the pattern itself is an RSI divergence · ⚠️ counter-trend on that timeframe (12/25 EMA plus 200 EMA).
 - **LOG.md:** rewritten every run with every live setup, so you can open it on your phone at any time.
 
+## Stocks and indexes (kept separate)
+
+Stock, index, commodity and FX perps (TSLA, SPY, gold…) are scanned with the same rules but never mixed with crypto: their alerts go to #tradfi, their board to #tradfi-setups, and they have their own `LOG_TRADFI.md` and `SETUPS_TRADFI.csv`. They're recognised from the exchange's own labels, with `screener → tradfi` in `config.yaml` as a backup list. Without those two webhooks nothing about them is posted. Set `tradfi → enabled: false` to stop scanning them.
+
 ## Live setups board (#setups in Discord)
 
 Every live 2h+ setup with its entry zone, stop, target and R:R, grouped by timeframe (highest first, then closest to entry). The board is a few messages in its own channel that the bot **edits in place** every run, so it's always one up-to-date list rather than a new post every 15 minutes. 📍 IN ZONE = price is in the entry zone now. The same list is saved as `SETUPS.csv` in the repo.
@@ -36,6 +40,8 @@ Every live 2h+ setup with its entry zone, stop, target and R:R, grouped by timef
    - `DISCORD_WEBHOOK_MOMENTUM` → #zones-momentum (15m/30m/1h setups and RSI divs tied to a live HTF setup)
    - `DISCORD_WEBHOOK_LOG` → #bot-log (venue status, errors, crashes, daily check-in)
    - `DISCORD_WEBHOOK_SETUPS` → #setups (live setups board with entry, stop and target, edited in place)
+   - `DISCORD_WEBHOOK_TRADFI` → #tradfi (all stock / index / commodity alerts)
+   - `DISCORD_WEBHOOK_TRADFI_SETUPS` → #tradfi-setups (their live setups board)
 4. **Allow the workflow to save the log:** open Settings → Actions → General → Workflow permissions → **Read and write**.
 5. **First run:** open the Actions tab → *Pattern scan* → Run workflow and tick **Scan every timeframe now**. The first message in Discord lists which exchanges GitHub's servers can reach.
 

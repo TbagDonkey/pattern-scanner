@@ -76,10 +76,9 @@ screener:
     - {venue: okx_perp, min_quote_volume: 8000000}
     - {venue: bitget_perp, min_quote_volume: 8000000}
     - {venue: hyperliquid_perp, min_quote_volume: 3000000}
-  # Crypto only. Stock / commodity / FX perps are dropped automatically when the exchange flags them
-  # (OKX instCategory, Bitget isRwa, Binance underlyingType, Hyperliquid HIP-3). This list is the safety net
-  # for any that slip through; add a ticker here to drop it.
-  non_crypto: [TSLA, MU, INTC, SPY, QQQ, SOXL, SKHYNIX, CRWV, SPCX, UNITREE, NVDA, AAPL, MSFT, AMZN, GOOGL, GOOG,
+  # Stocks, indexes, commodities and FX are recognised when the exchange flags them (OKX instCategory, Bitget isRwa,
+  # Binance underlyingType, Hyperliquid HIP-3). This list is the safety net for any that slip through.
+  tradfi: [TSLA, MU, INTC, SPY, QQQ, SOXL, SKHYNIX, CRWV, SPCX, UNITREE, NVDA, AAPL, MSFT, AMZN, GOOGL, GOOG,
                META, NFLX, AMD, AVGO, ORCL, PLTR, COIN, MSTR, HOOD, CRCL, GME, AMC, BABA, TSM, SMCI, ARM, IWM, DIA,
                TQQQ, SQQQ, SAMSUNG, HYUNDAI, XAU, XAG, XPT, XPD, WTI, BRENT, NATGAS, COPPER, EUR, GBP, JPY, CNH]
   include: []            # always scan these
@@ -103,6 +102,14 @@ venues:
   - {id: okx_spot,         exchange: okx,         type: spot, quote: [USDT],      label: OKX spot,         tv: OKX}
   - {id: coinbase_spot,    exchange: coinbase,    type: spot, quote: [USD, USDC], label: Coinbase spot,    tv: COINBASE}
   - {id: kraken_spot,      exchange: kraken,      type: spot, quote: [USD, USDT], label: Kraken spot,      tv: KRAKEN}
+
+# Stocks / indexes / commodities: scanned with the same rules but kept apart from crypto:
+# alerts to #tradfi (DISCORD_WEBHOOK_TRADFI), board to DISCORD_WEBHOOK_TRADFI_SETUPS, LOG_TRADFI.md, SETUPS_TRADFI.csv.
+# No webhook = no Discord posts for them (they never fall back into the crypto channels).
+tradfi:
+  enabled: true
+  log_file: LOG_TRADFI.md
+  sheet_file: SETUPS_TRADFI.csv
 
 # Live setups board: every live 2h+ setup with entry zone, stop, target and R:R, posted to #setups
 # (DISCORD_WEBHOOK_SETUPS) and edited in place every run. Also saved as SETUPS.csv in the repo.

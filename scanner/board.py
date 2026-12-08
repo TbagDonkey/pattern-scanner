@@ -36,7 +36,7 @@ def _line(r: dict) -> str:
             f"└ {r['Entry type']}: **{entry}** · SL {fmt(r['_stop'])} · TP {fmt(r['_target'])}{rr}{away}{conf}{stack}")
 
 
-def render(rows: list[dict], now: int, max_messages: int = 8) -> list[dict]:
+def render(rows: list[dict], now: int, max_messages: int = 8, title: str = "📋 Live setups (2h+)") -> list[dict]:
     """Rows -> webhook payloads (list of messages, each with up to 10 embeds)."""
     by_tf: dict[str, list[dict]] = {}
     for r in rows:
@@ -49,14 +49,14 @@ def render(rows: list[dict], now: int, max_messages: int = 8) -> list[dict]:
         for ln in lines + [None]:
             if ln is None or sum(len(x) + 1 for x in chunk) + len(ln) > DESC_MAX:
                 if chunk:
-                    title = f"{tf} · {len(by_tf[tf])} setups" + (f" · {n_zone} in zone" if n_zone else "")
-                    embeds.append({"title": title + (f" ({part})" if part > 1 or ln is not None else ""),
+                    t = f"{tf} · {len(by_tf[tf])} setups" + (f" · {n_zone} in zone" if n_zone else "")
+                    embeds.append({"title": t + (f" ({part})" if part > 1 or ln is not None else ""),
                                    "description": "\n".join(chunk), "color": TF_COLOUR.get(tf, 0x34495E)})
                     part += 1
                 chunk = []
             if ln is not None:
                 chunk.append(ln)
-    head = {"title": "📋 Live setups (2h+)",
+    head = {"title": title,
             "description": (f"Updated <t:{now // 1000}:R> · {len(rows)} setups · "
                             f"{sum(1 for r in rows if r['In zone'])} in zone now\n"
                             "📍 in entry zone · 🔥 pattern is an RSI div · ⚠️ counter-trend · 🔗 stacks with another "
@@ -106,15 +106,15 @@ def _call(method: str, url: str, payload: dict | None = None, log=print):
     return False
 
 
-def sync(url: str | None, payloads: list[dict], state: dict, log=print, dry_run: bool = False):
+def sync(url: str | None, payloads: list[dict], state: dict, log=print, dry_run: bool = False, key: str = "board"):
     """Edit the board messages in place; repost the whole board if the message count changed or one was deleted."""
     if dry_run or not url:
         for p in payloads:
             for e in p["embeds"]:
-                log(f"[setups] {e['title']}\n    " + e["description"].replace("\n", "\n    "))
+                log(f"[{key}] {e['title']}\n    " + e["description"].replace("\n", "\n    "))
         return
     url = url.split("?")[0].rstrip("/")
-    b = state.setdefault("board", {"ids": [], "hashes": []})
+    b = state.setdefault(key, {"ids": [], "hashes": []})
     hashes = [hashlib.sha1(json.dumps(p, sort_keys=True).encode()).hexdigest() for p in payloads]
     if len(b["ids"]) == len(payloads):
         ok = True

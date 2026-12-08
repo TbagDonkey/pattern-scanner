@@ -113,6 +113,8 @@ class Discord:
     _instances: list = []
 
     def add(self, channel: str, embed: dict):
+        if channel == "tradfi" and not self.hooks.get(channel):
+            return  # stocks / indexes only go to their own channel (they're still in LOG_TRADFI.md)
         if not self.hooks.get(channel):  # missing webhook: fall back to confirmed, then any channel that exists
             channel = next((c for c in ("confirmed", *self.hooks) if self.hooks.get(c)), channel)
         self.queue.setdefault(channel, []).append(embed)
