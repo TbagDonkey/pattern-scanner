@@ -3,7 +3,13 @@
 Scans a crypto watchlist every 15 minutes on GitHub Actions and posts chart-pattern alerts to Discord.
 
 - **Timeframes:** 15m, 30m, 1h, 2h, 4h, 12h, 1D, 2D, 3D, 1W, 1M. Each one is only rescanned when its candle closes.
-- **Patterns:** double and triple tops/bottoms, head & shoulders and inverse H&S (with the cloned neckline), rectangles (ranges, with targets both ways), and regular RSI divergences (70/30).
+- **Patterns:** double and triple tops/bottoms, head & shoulders and inverse H&S (with the cloned neckline), rectangles (ranges, with targets both ways), bull/bear flags and pennants (alert on the flag-line break), and regular RSI divergences (70/30).
+- **🔥 Stacks:** combinations on the same coin, posted to #patterns-confirmed and listed at the top of LOG.md:
+  - a flag or pennant in the direction of a confirmed reversal that hasn't reached its target (e.g. confirmed double bottom + bull flag);
+  - a bear setup at the bottom of a live range (breakdown risk), or a bull setup at the top (breakout);
+  - a reversal pattern at a range edge pointing back into the range;
+  - a lower-timeframe reversal pattern in the pullback / 0.618–0.65 zone of a confirmed setup going the same way;
+  - an opposite-direction pattern forming as a setup reaches its target.
 - **Lifecycle alerts:** forming → **confirmed** (neckline broken) → **near target** (85% of the measured move) → target hit / invalidated (highs or right shoulder lost).
 - **Cross-exchange confluence:** each alert shows how many exchanges and markets (perp and spot) show the same pattern, and which ones don't.
 - **Flags:** 🔥 the pattern itself is an RSI divergence · ⚠️ counter-trend on that timeframe (12/25 EMA plus 200 EMA).
@@ -31,7 +37,7 @@ After that it runs on its own every 15 minutes.
 - **First run:** existing setups are recorded quietly. Only events from the last few candles alert, so you don't get hundreds of old pings.
 - **2D / 3D candles** are built from daily candles. If they don't line up with TradingView, change `anchors` in `config.yaml` by a day.
 - **Minutes:** public repos get unlimited Actions minutes. Private repos get 2,000 a month, which isn't enough for a 15-minute schedule; on a private repo, change the cron to every 30 minutes and drop 15m.
-- **Not in v1:** flags/pennants, wedges, POC and HTF S/R alerts, and the TradingView indexes (USDT.D, TOTAL, OTHERS).
+- **Not yet:** wedges, POC and HTF S/R alerts, and the TradingView indexes (USDT.D, TOTAL, OTHERS).
 
 ## Tuning
 

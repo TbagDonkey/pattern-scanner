@@ -47,6 +47,11 @@ def pattern_embed(rec: dict) -> dict:
             lines.append(f"**Targets** ↑ {fmt(p['target_up'])}  ·  ↓ {fmt(p['target_down'])}")
         else:
             lines.append(f"**Target** {fmt(p['target'])}  ·  **Stop beyond** {fmt(p['invalid'])}")
+    elif p["type"] in ("flag", "pennant"):
+        brk = p["neck_info"]["at_break"] if p["neck_info"]["at_break"] is not None else p["neck"]
+        lines.append(f"**{'Breakout' if st != 'forming' else 'Break'} line** {fmt(brk)}  ·  **Pole** {p['height_pct']:.1f}%"
+                     + ("  (close beyond it triggers)" if st == "forming" else ""))
+        lines.append(f"**Target** {fmt(p['target'])}  ·  **Invalidation** {fmt(p['invalid'])} (flag extreme)")
     else:
         neck = p["neck_info"]["at_break"] if p["neck_info"] and p["neck_info"]["at_break"] is not None else p["neck"]
         lines.append(f"**Neckline** {fmt(neck)}  ·  **Height** {p['height_pct']:.1f}%")
@@ -65,18 +70,20 @@ def pattern_embed(rec: dict) -> dict:
         for m in c["miss"]:
             lines.append(f"✖ {m}")
     flags = []
+    for s_ in rec.get("stacks") or []:
+        flags.append(f"🔥 **{s_}**")
     if p.get("is_div"):
         flags.append("🔥 Pattern itself is an RSI divergence")
     if p.get("counter_trend"):
         flags.append("⚠️ Counter-trend on this timeframe: consider smaller size")
-    if rec.get("context"):
+    if rec.get("context") and not rec.get("stacks"):
         flags.append(f"🧭 {rec['context']}")
     if flags:
         lines.append("\n" + "\n".join(flags))
     if rec.get("tv"):
         lines.append(f"\n[Open on TradingView]({tv_url(rec['tv'], rec['tf'])})")
-    colour = COLOUR.get(st, COLOUR[d])
-    return {"title": f"{arrow} {name} · {rec['coin']} · {label(rec['tf'])} — {STATUS_TEXT[st]}",
+    colour = 0xE67E22 if rec.get("stacks") else COLOUR.get(st, COLOUR[d])
+    return {"title": ("🔥 STACK · " if rec.get("stacks") else "") + f"{arrow} {name} · {rec['coin']} · {label(rec['tf'])} — {STATUS_TEXT[st]}",
             "description": "\n".join(lines)[:4000], "color": colour,
             "footer": {"text": f"Primary: {rec['venue_label']}"},
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(rec["ev_t"] / 1000))}

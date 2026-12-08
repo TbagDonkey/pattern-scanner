@@ -18,6 +18,8 @@ NAMES = {
     ("triple", "bear"): "Triple Top", ("triple", "bull"): "Triple Bottom",
     ("hs", "bear"): "Head & Shoulders", ("hs", "bull"): "Inverse H&S",
     ("rect", "range"): "Rectangle", ("rect", "bull"): "Rectangle", ("rect", "bear"): "Rectangle",
+    ("flag", "bull"): "Bull Flag", ("flag", "bear"): "Bear Flag",
+    ("pennant", "bull"): "Bull Pennant", ("pennant", "bear"): "Bear Pennant",
 }
 
 DEFAULTS = {
@@ -35,6 +37,12 @@ DEFAULTS = {
     "eq_height": 0.25,         # ...and within 25% of the pattern's height (stops lower highs in a flag counting)
     "min_impulse_ratio": 0.3,  # reversal height must be >= 30% of the move into it, else it's a consolidation
     "impulse_lookback": 3.0,   # the move into it is measured over 3x the pattern's width
+    "flag_pivot": 2,           # finer swings inside a flag
+    "pole_min_atr": 4.0,       # the pole must be a strong move...
+    "pole_max_bars": 30,       # ...made quickly
+    "flag_min_bars": 4,
+    "flag_max_bars": 40,
+    "flag_max_retrace": 0.618, # a flag that retraces more than this of the pole is no longer a flag
     "near_target": 0.15,    # 'near target' once 85% of the measured move is done
     "fresh_bars": 3,        # an event is alertable if it happened in the last N closed candles
     "rsi_len": 14, "rsi_ob": 70, "rsi_os": 30,
@@ -250,6 +258,94 @@ def _walk_rect(h, l, c, start, top, bot, near, max_wait, max_life):
     return r
 
 
+def _line(i0, p0, i1, p1):
+    m = (p1 - p0) / (i1 - i0) if i1 != i0 else 0.0
+    return (lambda k: p0 + m * (k - i0)), m
+
+
+def _flags(sw, fine, h, l, c, a, cfg):
+    """Bear flags / pennants in (possibly flipped) price space: a sharp pole down, then a small rising channel
+    (flag) or a converging triangle (pennant), confirmed when price closes back below the lower line."""
+    out = []
+    N = len(c)
+    fp = cfg["flag_pivot"]
+    for j in range(1, len(sw)):
+        bot, top = sw[j], sw[j - 1]
+        if bot.k != "L" or top.k != "H":
+            continue
+        pole, pb, at = top.p - bot.p, bot.i - top.i, a[bot.i]
+        if pole < cfg["pole_min_atr"] * at or not (2 <= pb <= cfg["pole_max_bars"]):
+            continue
+        max_len = min(cfg["flag_max_bars"], max(10, pb * 3))
+        fh = [x for x in fine if x.k == "H" and x.i > bot.i]
+        fl = [x for x in fine if x.k == "L" and x.i > bot.i]
+        r = None
+        lines = None
+        hi = bot.p
+        for k in range(bot.i + 1, min(N, bot.i + max_len + 1)):
+            hi = max(hi, h[k])
+            if hi - bot.p > cfg["flag_max_retrace"] * pole:
+                lines = None
+                break
+            kh = [x for x in fh if x.i + fp <= k - 1]
+            kl = [x for x in fl if x.i + fp <= k - 1]
+            if not kh or not kl or k - bot.i < cfg["flag_min_bars"]:
+                continue
+            lo_pt = kl[-1]
+            if lo_pt.p < bot.p - 0.25 * at:  # a lower low means the pole is still extending
+                lines = None
+                continue
+            lower, sl = _line(bot.i, bot.p, lo_pt.i, lo_pt.p)
+            if len(kh) >= 2:
+                upper, su = _line(kh[0].i, kh[0].p, kh[-1].i, kh[-1].p)
+            else:
+                upper, su = (lambda q, b=kh[-1].p, i0=kh[-1].i, m=sl: b + m * (q - i0)), sl
+            flat = 0.05 * at
+            if sl < -flat:
+                lines = None
+                continue
+            kind = "pennant" if (su < -flat and sl > flat) else "flag" if su >= -flat - 0.25 * abs(sl) else None
+            if kind is None or upper(k) <= lower(k):
+                lines = None
+                continue
+            lines = (kind, lower, upper, sl, su)
+            # breakout needs a flag with two swings on the breakout side and a clean close through the line
+            if len(kl) >= 2 and c[k] < lower(k) - 0.1 * a[k]:
+                brk = lower(k)
+                r = dict(kind=kind, ck=k, brk=brk, target=brk - pole, invalid=hi, lower=lower, upper=upper)
+                break
+        if r is None and lines is None:
+            continue
+        if r is None:
+            if k < N - 1:  # ran out of time without breaking
+                continue
+            kind, lower, upper, sl, su = lines
+            out.append(dict(type=kind, piv=[(top, "P0"), (bot, "P1")], pole=pole, status="forming", ev=bot.i,
+                            ck=None, target=lower(N - 1) - pole, invalid=hi, neck_now=lower(N - 1),
+                            upper_now=upper(N - 1), brk=None, ext=None, width=N - 1 - bot.i))
+            continue
+        # follow the breakout
+        st, ev, ext = "confirmed", r["ck"], l[r["ck"]]
+        life = max(20, (r["ck"] - bot.i) * 3)
+        for k in range(r["ck"] + 1, N):
+            if c[k] > r["invalid"]:
+                st, ev = "invalidated", k
+                break
+            ext = min(ext, l[k])
+            if l[k] <= r["target"]:
+                st, ev = "target_hit", k
+                break
+            if st == "confirmed" and l[k] <= r["target"] + cfg["near_target"] * pole:
+                st, ev = "near_target", k
+            if k - r["ck"] > life:
+                st, ev = "stale", k
+                break
+        out.append(dict(type=r["kind"], piv=[(top, "P0"), (bot, "P1")], pole=pole, status=st, ev=ev, ck=r["ck"],
+                        target=r["target"], invalid=r["invalid"], neck_now=r["lower"](N - 1),
+                        upper_now=r["upper"](N - 1), brk=r["brk"], ext=ext, width=r["ck"] - bot.i))
+    return out
+
+
 def find_divergences(sw, rsi, n_bars, cfg, fresh_only=True):
     """Regular RSI divergences between the last two swing highs (bearish) and last two swing lows (bullish)."""
     out = []
@@ -288,8 +384,6 @@ def analyse(bars: Bars, cfg_over: dict | None = None) -> dict:
     e12, e25, e200 = _ema(c, 12)[-1], _ema(c, 25)[-1], _ema(c, 200)[-1]
     if not np.isnan(e200):
         res["trend"] = "up" if (c[-1] > e200 and e12 > e25) else "down" if (c[-1] < e200 and e12 < e25) else "mixed"
-    elif not np.isnan(e25):
-        res["trend"] = "up" if e12 > e25 else "down"
 
     raw = [(p, "bear") for p in _tops(sw, h, l, c, a, cfg)]
     raw += [(p, "bull") for p in _tops(_flip(sw), -l, -h, -c, a, cfg)]
@@ -330,6 +424,23 @@ def analyse(bars: Bars, cfg_over: dict | None = None) -> dict:
                          height_pct=float(p["height"] / abs(p["top"]) * 100) if p["top"] else 0.0,
                          status=w["status"], ev_i=int(w["ev"]), ev_t=int(t[min(max(w["ev"], 0), N - 1)]),
                          confirm_t=int(t[w["ck"]]) if w["ck"] is not None else None, gp=gp, is_div=is_div, **extra))
+
+    fine = find_swings(h, l, o, c, cfg["flag_pivot"])
+    for f, d in [(f, "bear") for f in _flags(sw, fine, h, l, c, a, cfg)] + \
+                [(f, "bull") for f in _flags(_flip(sw), _flip(fine), -l, -h, -c, a, cfg)]:
+        s = sign[d]
+        piv = [dict(t=int(t[x.i]), p=float(x.p * s), role=role, i=x.i) for x, role in f["piv"]]
+        brk = f["brk"] * s if f["brk"] is not None else None
+        top_flag = f["invalid"] * s
+        pats.append(dict(type=f["type"], dir=d, name=NAMES[(f["type"], d)], pivots=piv, first_t=piv[0]["t"],
+                         last_pivot_t=piv[-1]["t"], neck=float(f["neck_now"] * s),
+                         neck_info=dict(now=float(f["neck_now"] * s), at_break=float(brk) if brk is not None else None,
+                                        slope=0.0),
+                         flag_other=float(f["upper_now"] * s), target=float(f["target"] * s), invalid=float(top_flag),
+                         height=float(f["pole"]), height_pct=float(f["pole"] / abs(f["piv"][0][0].p) * 100),
+                         status=f["status"], ev_i=int(f["ev"]), ev_t=int(t[min(max(f["ev"], 0), N - 1)]),
+                         confirm_t=int(t[f["ck"]]) if f["ck"] is not None else None, gp=None, is_div=None,
+                         bars_in_flag=int(f["width"])))
 
     for p in _rects(sw, h, l, c, a, cfg):
         w = p["walk"]
