@@ -2,7 +2,8 @@
 // Pattern Scanner (mirror) — draws exactly what the GitHub scanner looks for, using the same rules and defaults
 // as config.yaml: double/triple tops & bottoms, H&S / inverse H&S (+ cloned neckline), rectangles,
 // bull/bear flags & pennants, and regular RSI divergences. Keep the inputs in step with config.yaml.
-indicator("Pattern Scanner (mirror)", "PatScan", overlay = true, max_lines_count = 500, max_labels_count = 500, max_bars_back = 1500)
+// Trade plans match the #setups board / SETUPS.csv: entry zone, stop (with buffer), target and R:R.
+indicator("Pattern Scanner (mirror)", "PatScan", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 200, max_bars_back = 1500)
 
 // ───────────── inputs (defaults = config.yaml)
 grpP = "Patterns"
@@ -39,6 +40,32 @@ fRetr     = input.float(0.618, "Flag max retrace of pole", group = grpD)
 nearT     = input.float(0.15, "'Near target' when this much of the move is left", group = grpD)
 rsiOB     = input.int(70, "RSI overbought", group = grpD)
 rsiOS     = input.int(30, "RSI oversold", group = grpD)
+
+grpT = "Trade plans (same as the #setups board)"
+showPlan   = input.bool(true, "Show trade plans for live setups", group = grpT)
+planConf   = input.bool(true, "Confirmed: entry zone at the fib pullback", group = grpT)
+planBreak  = input.bool(true, "Forming tops/bottoms: entry on the neckline break", group = grpT)
+planClone  = input.bool(true, "Forming H&S: entry at the cloned neckline (early)", group = grpT)
+planRange  = input.bool(true, "Unbroken ranges: long and short break plans", group = grpT)
+planNearT  = input.bool(true, "Keep plans for setups near target", group = grpT)
+fibA       = input.float(0.618, "Entry zone fib from", step = 0.001, group = grpT)
+fibB       = input.float(0.65, "Entry zone fib to", step = 0.001, group = grpT)
+stopBuf    = input.float(0.3, "Stop buffer beyond the highs / shoulder / range edge (%)", step = 0.05, group = grpT)
+showZone   = input.bool(true, "Entry zone box", group = grpT)
+showSL     = input.bool(true, "Stop line", group = grpT)
+showTP     = input.bool(true, "Target line", group = grpT)
+showPlanLb = input.bool(true, "Plan label (entry, SL, TP, R:R)", group = grpT)
+planExt    = input.int(15, "Extend plans right (bars)", minval = 0, group = grpT)
+longC      = input.color(color.new(#2ecc71, 80), "Long zone", group = grpT)
+shortC     = input.color(color.new(#e74c3c, 80), "Short zone", group = grpT)
+slC        = input.color(color.new(#e67e22, 0), "Stop", group = grpT)
+tpC        = input.color(color.new(#3498db, 0), "Target", group = grpT)
+
+grpX = "Table and alerts"
+showTable  = input.bool(true, "Table of live setups on this chart", group = grpX)
+tablePos   = input.string("Top right", "Table position", options = ["Top right", "Top left", "Bottom right", "Bottom left"], group = grpX)
+alertZone  = input.bool(true, "Alert when price closes inside an entry zone", group = grpX)
+alertConf  = input.bool(true, "Alert when a setup confirms", group = grpX)
 
 piv = pivAuto ? (timeframe.ismonthly ? 2 : timeframe.isweekly ? 3 : pivIn) : pivIn
 
@@ -94,6 +121,8 @@ type Pat
     // clone neckline for H&S (bear space)
     float  cp0
     int    ci0
+    bool   wasIn = false     // price was in the entry zone on the last closed bar (for the zone alert)
+    string lastSt = "forming"
     // drawings
     array<line> legs
     line   neckLn
@@ -245,15 +274,19 @@ method stepRect(Pat p, int k) =>
             p.ck := k
             p.dir := 1
             p.target := p.top + ht
+            p.ext := h
         else if c < p.bot
             p.status := "confirmed"
             p.ck := k
             p.dir := -1
             p.target := p.bot - ht
+            p.ext := l
         else if k - p.start > p.maxWait
             p.status := "expired"
     else if p.status == "confirmed" or p.status == "near_target"
         up = p.dir == 1
+        if k != p.ck
+            p.ext := up ? math.max(p.ext, h) : math.min(p.ext, l)
         if up ? c < p.bot : c > p.top
             p.status := "invalidated"
         else if up ? h >= p.target : l <= p.target
@@ -572,6 +605,123 @@ drawFlag(Pat p) =>
         if live
             line.set_x2(p.tgtLn, bar_index)
 
+// ───────────── trade plans (same rules as scanner/sheet.py)
+// entry zone = fibA–fibB pullback from the post-break extreme back to the invalidation (highs / right shoulder /
+// opposite range edge); stop = invalidation + buffer; target = measured move. Returns real prices.
+planOf(Pat p) =>
+    float lo = na
+    float hi = na
+    float st = na
+    float tg = na
+    string kd = ""
+    int side = 0                           // 1 = long, -1 = short
+    if p.kind == "rect"
+        if p.dir != 0 and not na(p.ext) and (p.status == "confirmed" or (p.status == "near_target" and planNearT)) and planConf
+            inv = p.dir == 1 ? p.bot : p.top
+            a = p.ext + (inv - p.ext) * fibA
+            b = p.ext + (inv - p.ext) * fibB
+            lo := math.min(a, b)
+            hi := math.max(a, b)
+            st := inv * (1 - p.dir * stopBuf / 100)
+            tg := p.target
+            side := p.dir
+            kd := "Fib " + str.tostring(fibA) + "–" + str.tostring(fibB)
+    else
+        s = p.s
+        side := -s
+        nkNow = p.np0 + p.slope * (bar_index - p.n0)
+        if p.status == "forming"
+            float e = na
+            if p.kind == "hs" and planClone
+                e := (p.cp0 + p.slope * (bar_index - p.ci0)) * s
+                kd := "Cloned neckline (early)"
+            else if planBreak
+                e := nkNow * s
+                kd := "Neckline break"
+            if not na(e)
+                lo := e
+                hi := e
+                st := p.preInv * s * (1 + s * stopBuf / 100)
+                tg := (nkNow - p.height) * s
+        else if planConf and (p.status == "confirmed" or (p.status == "near_target" and planNearT)) and not na(p.ext)
+            a = (p.ext + (p.postInv - p.ext) * fibA) * s
+            b = (p.ext + (p.postInv - p.ext) * fibB) * s
+            lo := math.min(a, b)
+            hi := math.max(a, b)
+            st := p.postInv * s * (1 + s * stopBuf / 100)
+            tg := realTarget(p)
+            kd := (p.kind == "hs" ? "Break + add at " : "Fib ") + str.tostring(fibA) + "–" + str.tostring(fibB)
+    // drop plans whose levels don't line up (stop / entry / target order), like the board does
+    ok = not na(lo) and not na(st) and not na(tg) and tg > 0 and (side == 1 ? (st < lo and hi < tg) : (tg < lo and hi < st))
+    if not ok
+        lo := na
+        hi := na
+        st := na
+        tg := na
+        kd := ""
+        side := 0
+    [lo, hi, st, tg, kd, side]
+
+rrOf(float lo, float hi, float st, float tg) =>
+    mid = (lo + hi) / 2
+    math.abs(mid - st) > 0 ? math.abs(tg - mid) / math.abs(mid - st) : na
+
+px(float x) => str.tostring(x, format.mintick)
+
+var array<box>   planBoxes  = array.new<box>()
+var array<line>  planLines  = array.new<line>()
+var array<label> planLabels = array.new<label>()
+
+clearPlans() =>
+    for b in planBoxes
+        box.delete(b)
+    for l in planLines
+        line.delete(l)
+    for lb in planLabels
+        label.delete(lb)
+    array.clear(planBoxes)
+    array.clear(planLines)
+    array.clear(planLabels)
+
+drawLevel(int x0, float y, color c, string txt) =>
+    x1 = bar_index + planExt
+    planLines.push(line.new(x0, y, x1, y, color = c, style = line.style_dashed, width = 1))
+    if txt != ""
+        planLabels.push(label.new(x1, y, txt, style = label.style_label_left, color = color.new(c, 85), textcolor = c, size = size.tiny))
+
+drawPlan(Pat p) =>
+    x0 = math.max(nz(p.ck, p.lastI), bar_index - 400)
+    if p.kind == "rect" and p.dir == 0 and p.status == "forming"
+        if planRange
+            ht = p.top - p.bot
+            tDown = p.bot - ht > p.bot * 0.25 ? p.bot - ht : p.bot * p.bot / p.top
+            if showTP
+                drawLevel(x0, p.top + ht, tpC, "TP ↑ " + px(p.top + ht))
+                drawLevel(x0, tDown, tpC, "TP ↓ " + px(tDown))
+            if showSL
+                drawLevel(x0, p.bot * (1 - stopBuf / 100), slC, "SL long " + px(p.bot * (1 - stopBuf / 100)))
+                drawLevel(x0, p.top * (1 + stopBuf / 100), slC, "SL short " + px(p.top * (1 + stopBuf / 100)))
+            if showPlanLb
+                rrU = rrOf(p.top, p.top, p.bot * (1 - stopBuf / 100), p.top + ht)
+                rrD = rrOf(p.bot, p.bot, p.top * (1 + stopBuf / 100), tDown)
+                planLabels.push(label.new(bar_index + planExt, (p.top + p.bot) / 2, "Range · break plans\n↑ long > " + px(p.top) + "  R:R " + str.tostring(rrU, "#.##") + "\n↓ short < " + px(p.bot) + "  R:R " + str.tostring(rrD, "#.##"), style = label.style_label_left, color = color.new(rngC, 30), textcolor = color.white, size = size.small))
+    else
+        [lo, hi, st, tg, kd, side] = planOf(p)
+        if side != 0
+            zc = side == 1 ? longC : shortC
+            if showZone
+                yTop = lo == hi ? hi + atrS * 0.05 : hi
+                yBot = lo == hi ? lo - atrS * 0.05 : lo
+                planBoxes.push(box.new(x0, yTop, bar_index + planExt, yBot, border_color = color.new(zc, 30), bgcolor = zc))
+            if showSL
+                drawLevel(x0, st, slC, "SL " + px(st))
+            if showTP
+                drawLevel(x0, tg, tpC, "TP " + px(tg))
+            if showPlanLb
+                inZ = close >= lo * 0.997 and close <= hi * 1.003
+                txt = (side == 1 ? "LONG" : "SHORT") + " · " + p.name + "\n" + kd + "\nEntry " + (lo == hi ? px(lo) : px(lo) + "–" + px(hi)) + "\nSL " + px(st) + " · TP " + px(tg) + "\nR:R " + str.tostring(rrOf(lo, hi, st, tg), "#.##") + (inZ ? "\n📍 IN ZONE" : "")
+                planLabels.push(label.new(bar_index + planExt, (lo + hi) / 2, txt, style = label.style_label_left, color = color.new(side == 1 ? bullC : bearC, 20), textcolor = color.white, size = size.small))
+
 // ───────────── per bar
 ph = ta.pivothigh(high, piv, piv)
 pl = ta.pivotlow(low, piv, piv)
@@ -640,6 +790,16 @@ if array.size(pats) > 0
                 p.stepRect(bar_index)
             else
                 p.step(bar_index)
+        if barstate.isconfirmed
+            if alertConf and p.lastSt == "forming" and p.status == "confirmed"
+                alert(syminfo.ticker + " " + timeframe.period + ": " + p.name + (p.kind == "rect" ? (p.dir == 1 ? " broke up" : " broke down") : " confirmed (neckline broken)"), alert.freq_once_per_bar_close)
+            p.lastSt := p.status
+            if alertZone and isLive(p) and p.status != "forming"
+                [zlo, zhi, zst, ztg, zkd, zside] = planOf(p)
+                inNow = zside != 0 and close >= zlo and close <= zhi
+                if inNow and not p.wasIn
+                    alert(syminfo.ticker + " " + timeframe.period + ": price in the entry zone of " + p.name + " (" + (zside == 1 ? "long" : "short") + ") " + px(zlo) + "–" + px(zhi) + " · SL " + px(zst) + " · TP " + px(ztg), alert.freq_once_per_bar_close)
+                p.wasIn := inNow
         if p.kind == "rect"
             c = colourOf(p)
             label.set_text(p.lbl, "Rectangle\n" + statusText(p.status) + (p.dir == 1 ? " ↑" : p.dir == -1 ? " ↓" : ""))
@@ -685,3 +845,46 @@ while array.size(pats) > 120
     array.shift(pats)
 while array.size(flags) > 60
     array.shift(flags)
+
+// ───────────── trade plans and table on the latest bar
+var table tbl = na
+if barstate.islast
+    clearPlans()
+    if showPlan
+        for p in pats
+            if isLive(p)
+                drawPlan(p)
+    if showTable
+        pos = tablePos == "Top left" ? position.top_left : tablePos == "Bottom right" ? position.bottom_right : tablePos == "Bottom left" ? position.bottom_left : position.top_right
+        table.delete(tbl)
+        tbl := table.new(pos, 8, 31, bgcolor = color.new(#131722, 10), border_width = 1, border_color = color.new(color.gray, 70))
+        hdr = array.from("Setup", "Side", "Status", "Entry", "SL", "TP", "R:R", "Zone")
+        for [ci, h] in hdr
+            table.cell(tbl, ci, 0, h, text_color = color.gray, text_size = size.small)
+        int r = 1
+        for p in pats
+            if isLive(p) and r <= 30
+                if p.kind == "rect" and p.dir == 0
+                    table.cell(tbl, 0, r, "Range", text_color = color.white, text_size = size.small)
+                    table.cell(tbl, 1, r, "Both", text_color = rngC, text_size = size.small)
+                    table.cell(tbl, 2, r, "Forming", text_color = color.white, text_size = size.small)
+                    table.cell(tbl, 3, r, "↑" + px(p.top) + " / ↓" + px(p.bot), text_color = color.white, text_size = size.small)
+                    r += 1
+                else
+                    [lo, hi, st, tg, kd, side] = planOf(p)
+                    if side != 0
+                        inZ = close >= lo * 0.997 and close <= hi * 1.003
+                        sc = side == 1 ? bullC : bearC
+                        table.cell(tbl, 0, r, p.name, text_color = color.white, text_size = size.small)
+                        table.cell(tbl, 1, r, side == 1 ? "Long" : "Short", text_color = sc, text_size = size.small)
+                        table.cell(tbl, 2, r, statusText(p.status), text_color = color.white, text_size = size.small)
+                        table.cell(tbl, 3, r, lo == hi ? px(lo) : px(lo) + "–" + px(hi), text_color = color.white, text_size = size.small)
+                        table.cell(tbl, 4, r, px(st), text_color = slC, text_size = size.small)
+                        table.cell(tbl, 5, r, px(tg), text_color = tpC, text_size = size.small)
+                        table.cell(tbl, 6, r, str.tostring(rrOf(lo, hi, st, tg), "#.##"), text_color = color.white, text_size = size.small)
+                        table.cell(tbl, 7, r, inZ ? "📍 IN" : "", text_color = color.yellow, text_size = size.small)
+                        r += 1
+        if r == 1
+            table.cell(tbl, 0, 1, "No live setups", text_color = color.gray, text_size = size.small)
+    else
+        table.delete(tbl)

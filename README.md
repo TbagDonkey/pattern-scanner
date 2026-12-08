@@ -55,6 +55,8 @@ After that it runs on its own every 15 minutes.
 
 `tradingview/pattern_scanner.pine` draws the same setups with the same rules and defaults: legs, neckline, cloned neckline, flag lines, target, invalidation and live status labels. In TradingView on desktop or web, open Pine Editor → New → paste the file → Save → Add to chart. If you change a setting in `config.yaml`, change the matching input in the indicator so they stay in step.
 
+It also draws the **trade plan** for every live setup, the same as the #setups board: entry zone box, stop (with the 0.3% buffer), target, an R:R label and a table of the chart's live setups. Every part has a toggle (plans per setup type, zone/SL/TP/label, fib levels, stop buffer, colours, table position), plus optional TradingView alerts when a setup confirms or price closes in an entry zone.
+
 ## Tuning
 
 Everything is in `config.yaml`: pivot size, how equal tops must be (in ATR), minimum pattern height, H&S shoulder symmetry, rectangle tolerance, the near-target threshold, the confluence tolerance, and which patterns alert while forming.
