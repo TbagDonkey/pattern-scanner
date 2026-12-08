@@ -76,6 +76,12 @@ screener:
     - {venue: okx_perp, min_quote_volume: 8000000}
     - {venue: bitget_perp, min_quote_volume: 8000000}
     - {venue: hyperliquid_perp, min_quote_volume: 3000000}
+  # Crypto only. Stock / commodity / FX perps are dropped automatically when the exchange flags them
+  # (OKX instCategory, Bitget isRwa, Binance underlyingType, Hyperliquid HIP-3). This list is the safety net
+  # for any that slip through; add a ticker here to drop it.
+  non_crypto: [TSLA, MU, INTC, SPY, QQQ, SOXL, SKHYNIX, CRWV, SPCX, UNITREE, NVDA, AAPL, MSFT, AMZN, GOOGL, GOOG,
+               META, NFLX, AMD, AVGO, ORCL, PLTR, COIN, MSTR, HOOD, CRCL, GME, AMC, BABA, TSM, SMCI, ARM, IWM, DIA,
+               TQQQ, SQQQ, SAMSUNG, HYUNDAI, XAU, XAG, XPT, XPD, WTI, BRENT, NATGAS, COPPER, EUR, GBP, JPY, CNH]
   include: []            # always scan these
   exclude: []
   fallback_coins: [BTC, ETH, SOL, XRP, DOGE, BNB, ADA, LINK, AVAX, SUI, LTC, DOT, NEAR, APT, ARB, OP, INJ, TIA, SEI, WIF, PEPE, BONK, AAVE, UNI, ENA, TAO, HYPE, ONDO, FET, RENDER]
@@ -103,6 +109,7 @@ venues:
 sheet:
   file: SETUPS.csv
   board_messages: 8      # most Discord messages the board may use (lowest timeframes are cut first)
+  range_plans_max_tf: 3d # unbroken-range break plans only up to this timeframe (1W / 1M ranges are too wide)
   tfs: [2h, 4h, 12h, 1d, 2d, 3d, 1w, 1M]
   stop_buffer_pct: 0.3   # stop sits this % beyond the highs / right shoulder / opposite range edge
 

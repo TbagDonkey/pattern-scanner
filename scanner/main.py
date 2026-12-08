@@ -75,7 +75,8 @@ def main(argv=None):
     def write_sheet(state, at):
         """SETUPS.csv plus the live setups board in Discord (#setups, edited in place every run)."""
         sc = cfg.get("sheet") or {}
-        rows = sheet.build(state, at, sc.get("tfs", main_tfs), sc.get("stop_buffer_pct", 0.3))
+        rows = sheet.build(state, at, sc.get("tfs", main_tfs), sc.get("stop_buffer_pct", 0.3),
+                           sc.get("range_plans_max_tf", "3d"))
         sheet.write(sc.get("file", "SETUPS.csv"), rows)
         try:
             board.sync(os.environ.get("DISCORD_WEBHOOK_SETUPS"), board.render(rows, at, sc.get("board_messages", 8)),
@@ -122,6 +123,13 @@ def main(argv=None):
                 st["watchlist"] = wl = {"coins": coins, "source": source, "updated": now}
             log(f"watchlist refreshed: {len(coins)} coins from {source}")
         coins, source = wl.get("coins", []), wl.get("source", "?")
+    # crypto only: drop stock / commodity / FX perps (also from a watchlist cached before this filter existed)
+    dropped = [c for c in coins if hub.blocked(c)]
+    if dropped:
+        coins = [c for c in coins if not hub.blocked(c)]
+        log(f"non-crypto skipped: {', '.join(dropped[:40])}")
+    for pid in [k for k, r in st["patterns"].items() if hub.blocked(r["coin"])]:
+        del st["patterns"][pid]
 
     # ---------- which timeframes closed since the last run
     tfs = [t.strip() for t in args.tfs.split(",")] if args.tfs else cfg["timeframes"]
