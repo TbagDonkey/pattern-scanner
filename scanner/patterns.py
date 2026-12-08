@@ -32,6 +32,9 @@ DEFAULTS = {
     "rect_tol_atr": 1.0,    # range highs (and lows) must sit within this band
     "rect_min_height_atr": 2.5,
     "rect_min_bars": 15,
+    "eq_height": 0.25,         # ...and within 25% of the pattern's height (stops lower highs in a flag counting)
+    "min_impulse_ratio": 0.3,  # reversal height must be >= 30% of the move into it, else it's a consolidation
+    "impulse_lookback": 3.0,   # the move into it is measured over 3x the pattern's width
     "near_target": 0.15,    # 'near target' once 85% of the measured move is done
     "fresh_bars": 3,        # an event is alertable if it happened in the last N closed candles
     "rsi_len": 14, "rsi_ob": 70, "rsi_os": 30,
@@ -107,6 +110,19 @@ def _walk(h, l, c, start, neck_fn, pre_inv, post_inv, height, mode, buf, near, m
     return r
 
 
+def _impulse(l, first_i, span, look):
+    """Size of the move into a pattern: first top minus the lowest low over `look` x the pattern's width before it."""
+    lo = max(0, first_i - max(10, int(span * look)))
+    return l[lo:first_i + 1].min()
+
+
+def _reversal_ok(top_price, height, l, first_i, span, cfg):
+    """A reversal must be big relative to the leg it reverses; small ones are consolidations (flags, channels)."""
+    base = _impulse(l, first_i, span, cfg["impulse_lookback"])
+    leg = top_price - base
+    return leg > 0 and height >= cfg["min_impulse_ratio"] * leg
+
+
 def _tops(sw, h, l, c, a, cfg):
     """Bearish patterns in (possibly flipped) price space."""
     out = []
@@ -124,10 +140,12 @@ def _tops(sw, h, l, c, a, cfg):
             top = max(h1.p, h2.p)
             height = top - lo.p
             sep = h2.i - h1.i
-            if (abs(h1.p - h2.p) <= cfg["eq_atr"] * at and min(h1.p, h2.p) - lo.p >= cfg["min_height_atr"] * at
-                    and cfg["min_sep"] <= sep <= cfg["max_sep"] and prior.p < lo.p):
+            if (abs(h1.p - h2.p) <= min(cfg["eq_atr"] * at, cfg["eq_height"] * height)
+                    and min(h1.p, h2.p) - lo.p >= cfg["min_height_atr"] * at
+                    and cfg["min_sep"] <= sep <= cfg["max_sep"] and prior.p < lo.p
+                    and _reversal_ok(h1.p, height, l, h1.i, sep, cfg)):
                 w = _walk(h, l, c, h2.i + 1, lambda k, v=lo.p: v, top, top, height, "close", 0.0,
-                          cfg["near_target"], max(20, sep * 2), max(40, sep * 4))
+                          cfg["near_target"], max(20, sep * 2), max(30, sep * 2))
                 out.append(dict(type="double", piv=[(h1, "T1"), (lo, "N"), (h2, "T2")], neck=lo.p, top=top,
                                 height=height, walk=w, is_div=None, div_pair=(h1.i, h2.i) if h2.p > h1.p else None))
         # ---- triple top: H1 L1 H2 L2 H3
@@ -138,10 +156,12 @@ def _tops(sw, h, l, c, a, cfg):
             neck = min(p[1].p, p[3].p)
             top = max(highs)
             sep = p[4].i - p[0].i
-            if (max(highs) - min(highs) <= cfg["eq_atr"] * 1.25 * at and min(highs) - neck >= cfg["min_height_atr"] * at
-                    and cfg["min_sep"] * 2 <= sep <= cfg["max_sep"] * 2 and prior.p < neck):
+            if (max(highs) - min(highs) <= min(cfg["eq_atr"] * 1.25 * at, cfg["eq_height"] * 1.25 * (top - neck))
+                    and min(highs) - neck >= cfg["min_height_atr"] * at
+                    and cfg["min_sep"] * 2 <= sep <= cfg["max_sep"] * 2 and prior.p < neck
+                    and _reversal_ok(p[0].p, top - neck, l, p[0].i, sep, cfg)):
                 w = _walk(h, l, c, p[4].i + 1, lambda k, v=neck: v, top, top, top - neck, "close", 0.0,
-                          cfg["near_target"], max(20, sep), max(40, sep * 3))
+                          cfg["near_target"], max(20, sep), max(30, sep * 2))
                 hi_i = max((p[0], p[2]), key=lambda x: x.p).i
                 out.append(dict(type="triple", piv=[(p[0], "T1"), (p[1], "N1"), (p[2], "T2"), (p[3], "N2"), (p[4], "T3")],
                                 neck=neck, top=top, height=top - neck, walk=w,
@@ -158,9 +178,10 @@ def _tops(sw, h, l, c, a, cfg):
                     and ls.p > neck_fn(ls.i) and rs.p > neck_fn(rs.i)
                     and abs(ls.p - rs.p) <= cfg["shoulder_sym"] * height
                     and 1 / 3 <= span_l / max(span_r, 1) <= 3 and rs.i - ls.i <= cfg["max_sep"] * 2
-                    and prior.p < neck_fn(prior.i)):
+                    and prior.p < neck_fn(prior.i)
+                    and _reversal_ok(hd.p, height, l, ls.i, rs.i - ls.i, cfg)):
                 w = _walk(h, l, c, rs.i + 1, neck_fn, hd.p, rs.p, height, "touch", cfg["hs_break_atr"] * at,
-                          cfg["near_target"], max(20, rs.i - ls.i), max(40, (rs.i - ls.i) * 3))
+                          cfg["near_target"], max(20, rs.i - ls.i), max(30, (rs.i - ls.i) * 2))
                 clone = (lambda k, b=ls.p, i0=ls.i, m=slope: b + m * (k - i0))
                 out.append(dict(type="hs", piv=[(ls, "LS"), (n1, "N1"), (hd, "HD"), (n2, "N2"), (rs, "RS")],
                                 neck_fn=neck_fn, clone_fn=clone, top=hd.p, rs=rs.p, height=height, walk=w, div_pair=None))
@@ -293,6 +314,8 @@ def analyse(bars: Bars, cfg_over: dict | None = None) -> dict:
             invalid = p["top"] * s
             extra = {}
         target = (w["target"] * s) if w["target"] is not None else (neck_now - p["height"] * s)
+        if d == "bear" and target < neck_now * 0.25:  # a measured move bigger than price: take it as a % move
+            target = neck_now * neck_now / p["top"]
         gp = None
         if w["ext"] is not None:
             ext, top = w["ext"], p["top"]
@@ -321,7 +344,9 @@ def analyse(bars: Bars, cfg_over: dict | None = None) -> dict:
                          top=float(p["top"]), bottom=float(p["bot"]),
                          neck=float(p["top"] if d == "bull" else p["bot"] if d == "bear" else (p["top"] + p["bot"]) / 2),
                          neck_info=None, target=float(w["target"]) if w["target"] is not None else None,
-                         target_up=float(p["top"] + p["height"]), target_down=float(p["bot"] - p["height"]),
+                         target_up=float(p["top"] + p["height"]),
+                         target_down=float(p["bot"] - p["height"] if p["bot"] - p["height"] > p["bot"] * 0.25
+                                           else p["bot"] * p["bot"] / p["top"]),
                          invalid=float(p["bot"] if d == "bull" else p["top"] if d == "bear" else np.nan),
                          height=float(p["height"]), height_pct=float(p["height"] / p["top"] * 100),
                          status=w["status"], ev_i=int(w["ev"]), ev_t=int(t[min(max(w["ev"], 0), N - 1)]),

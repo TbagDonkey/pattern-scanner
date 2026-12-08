@@ -117,3 +117,22 @@ def test_random_walks_do_not_crash_and_stay_sane():
                 assert (p["target"] < p["neck"]) == (p["dir"] == "bear")
         total += len(res["patterns"])
     assert total < 60 * 8, total  # live setups per chart should be a handful, not noise
+
+
+def test_bull_flag_after_impulse_is_not_a_double_top():
+    # ICPUSDT 1h, 8 Dec 2026: 1.355 -> 1.665 impulse, then a falling channel with lower highs (bull flag)
+    wp = [(0, 1.45), (20, 1.36), (35, 1.52), (45, 1.47), (70, 1.665), (78, 1.615), (88, 1.648),
+          (100, 1.598), (110, 1.632), (112, 1.629)]
+    b = path(wp, noise=0.008, seed=2)
+    old = analyse(b, {"fresh_bars": 40, "min_impulse_ratio": 0, "eq_height": 99})
+    assert any(p["name"] == "Double Top" for p in old["patterns"])  # the v1 rules fell for it
+    res = analyse(b, {"fresh_bars": 40})
+    assert not [p for p in res["patterns"] if p["name"] in ("Double Top", "Triple Top", "Head & Shoulders")], \
+        [(p["name"], p["status"]) for p in res["patterns"]]
+
+
+def test_huge_weekly_pattern_target_stays_positive():
+    b = path([(0, 2), (30, 9), (45, 5), (65, 12), (85, 9.2), (105, 5.2), (125, 8.8), (140, 2.5), (150, 2.2)], noise=0.05)
+    res = analyse(b, {"fresh_bars": 60})
+    for p in res["patterns"]:
+        assert p["target"] is None or p["target"] > 0, (p["name"], p["target"])
