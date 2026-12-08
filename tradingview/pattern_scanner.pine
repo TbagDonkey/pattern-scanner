@@ -1,0 +1,687 @@
+//@version=6
+// Pattern Scanner (mirror) — draws exactly what the GitHub scanner looks for, using the same rules and defaults
+// as config.yaml: double/triple tops & bottoms, H&S / inverse H&S (+ cloned neckline), rectangles,
+// bull/bear flags & pennants, and regular RSI divergences. Keep the inputs in step with config.yaml.
+indicator("Pattern Scanner (mirror)", "PatScan", overlay = true, max_lines_count = 500, max_labels_count = 500, max_bars_back = 1500)
+
+// ───────────── inputs (defaults = config.yaml)
+grpP = "Patterns"
+showTops  = input.bool(true, "Double / triple tops & bottoms", group = grpP)
+showHS    = input.bool(true, "Head & shoulders / inverse", group = grpP)
+showRect  = input.bool(true, "Rectangles", group = grpP)
+showFlags = input.bool(true, "Flags & pennants", group = grpP)
+showDivs  = input.bool(true, "RSI divergences", group = grpP)
+showDone  = input.bool(true, "Keep closed setups (target hit / invalidated) in grey", group = grpP)
+lookback  = input.int(300, "Only draw setups from the last N candles (scanner lookback)", minval = 50, group = grpP)
+
+grpD = "Detection (same as config.yaml)"
+pivAuto   = input.bool(true, "Pivot by timeframe (1M = 2, 1W = 3, else below)", group = grpD)
+pivIn     = input.int(5, "Pivot length", minval = 2, group = grpD)
+eqAtr     = input.float(0.75, "Equal tops within ATR", group = grpD)
+eqHeight  = input.float(0.25, "Equal tops within % of height", group = grpD)
+minHAtr   = input.float(2.0, "Min pattern height (ATR)", group = grpD)
+minSep    = input.int(6, "Min bars between tops", group = grpD)
+maxSep    = input.int(120, "Max bars between tops", group = grpD)
+impRatio  = input.float(0.3, "Reversal >= this share of the move into it", group = grpD)
+impLook   = input.float(3.0, "Move into it measured over N x width", group = grpD)
+headMin   = input.float(0.4, "H&S head clearance (ATR)", group = grpD)
+shSym     = input.float(0.6, "H&S shoulder symmetry (x height)", group = grpD)
+hsBrk     = input.float(0.1, "H&S neckline wick-break (ATR)", group = grpD)
+rTol      = input.float(1.0, "Rectangle edge tolerance (ATR)", group = grpD)
+rMinH     = input.float(2.5, "Rectangle min height (ATR)", group = grpD)
+rMinBars  = input.int(15, "Rectangle min bars", group = grpD)
+fPiv      = input.int(2, "Flag inner pivot", minval = 1, group = grpD)
+poleAtr   = input.float(4.0, "Flag pole min (ATR)", group = grpD)
+poleBars  = input.int(30, "Flag pole max bars", group = grpD)
+fMinBars  = input.int(4, "Flag min bars", group = grpD)
+fMaxBars  = input.int(40, "Flag max bars", group = grpD)
+fRetr     = input.float(0.618, "Flag max retrace of pole", group = grpD)
+nearT     = input.float(0.15, "'Near target' when this much of the move is left", group = grpD)
+rsiOB     = input.int(70, "RSI overbought", group = grpD)
+rsiOS     = input.int(30, "RSI oversold", group = grpD)
+
+piv = pivAuto ? (timeframe.ismonthly ? 2 : timeframe.isweekly ? 3 : pivIn) : pivIn
+
+bearC = color.new(#e74c3c, 0)
+bullC = color.new(#2ecc71, 0)
+rngC  = color.new(#95a5a6, 0)
+doneC = color.new(#7f8c8d, 40)
+divC  = color.new(#9b59b6, 0)
+
+atrS = ta.atr(14)
+rsiS = ta.rsi(close, 14)
+
+// ───────────── setup object
+type Pat
+    string kind              // double, triple, hs, rect, flag, pennant
+    int    s                 // 1 = bearish space, -1 = bullish (prices flipped)
+    string name
+    string status = "forming"
+    int    firstI
+    int    lastI
+    int    start             // first bar the status machine looks at
+    // neckline in bear space: price = np0 + slope * (k - n0)
+    int    n0
+    float  np0
+    float  slope = 0.0
+    float  preInv
+    float  postInv
+    float  height
+    bool   touch = false
+    float  buf = 0.0
+    int    maxWait
+    int    maxLife
+    float  target
+    float  neckBrk
+    float  ext
+    int    ck
+    // rectangle (real prices)
+    float  top
+    float  bot
+    int    dir = 0
+    // flag
+    int    topI
+    float  topP
+    float  hi
+    int    maxLen
+    bool   valid = false
+    float  lp0
+    int    li0
+    float  lslope
+    float  up0
+    int    ui0
+    float  uslope
+    // clone neckline for H&S (bear space)
+    float  cp0
+    int    ci0
+    // drawings
+    array<line> legs
+    line   neckLn
+    line   tgtLn
+    line   invLn
+    line   cloneLn
+    line   upLn
+    label  lbl
+
+var array<Pat> pats  = array.new<Pat>()
+var array<Pat> flags = array.new<Pat>()
+var array<int>   sI = array.new<int>()
+var array<float> sP = array.new<float>()
+var array<int>   sK = array.new<int>()
+var array<int>   fI = array.new<int>()
+var array<float> fP = array.new<float>()
+var array<int>   fK = array.new<int>()
+
+// ───────────── helpers
+hS(int k, int s) => s == 1 ? high[bar_index - k] : -low[bar_index - k]
+lS(int k, int s) => s == 1 ? low[bar_index - k] : -high[bar_index - k]
+cS(int k, int s) => close[bar_index - k] * s
+atrAt(int k) => atrS[bar_index - k]
+
+addSwing(array<int> I, array<float> P, array<int> K, int i, float p, int k) =>
+    int res = 0
+    n = array.size(I)
+    if n > 0 and array.get(K, n - 1) == k
+        lp = array.get(P, n - 1)
+        if (k == 1 and p > lp) or (k == -1 and p < lp)
+            array.set(I, n - 1, i)
+            array.set(P, n - 1, p)
+            res := 2
+    else
+        array.push(I, i)
+        array.push(P, p)
+        array.push(K, k)
+        res := 1
+        if array.size(I) > 300
+            array.shift(I)
+            array.shift(P)
+            array.shift(K)
+    res
+
+reversalOk(float topP, float height, int firstI, int span, int s) =>
+    lo = math.max(0, firstI - math.max(10, int(span * impLook)))
+    lo := math.max(lo, bar_index - 1400)
+    float base = lS(firstI, s)
+    if firstI > lo
+        for k = lo to firstI
+            base := math.min(base, lS(k, s))
+    leg = topP - base
+    leg > 0 and height >= impRatio * leg
+
+statusText(string st) =>
+    st == "forming" ? "FORMING" : st == "confirmed" ? "CONFIRMED" : st == "near_target" ? "NEAR TARGET" : st == "target_hit" ? "TARGET HIT" : st == "invalidated" ? "INVALIDATED" : st == "expired" ? "EXPIRED" : "STALE"
+
+isLive(Pat p) => p.status == "forming" or p.status == "confirmed" or p.status == "near_target"
+
+colourOf(Pat p) =>
+    isLive(p) ? (p.kind == "rect" and p.dir == 0 ? rngC : p.s == 1 ? bearC : bullC) : doneC
+
+method del(Pat p) =>
+    if not na(p.legs)
+        for ln in p.legs
+            line.delete(ln)
+    line.delete(p.neckLn)
+    line.delete(p.tgtLn)
+    line.delete(p.invLn)
+    line.delete(p.cloneLn)
+    line.delete(p.upLn)
+    label.delete(p.lbl)
+
+realTarget(Pat p) =>
+    // a measured move larger than price (huge HTF patterns) is shown as the same % move, like the scanner
+    float t = p.target * p.s
+    float nk = p.neckBrk * p.s
+    if p.s == 1 and not na(nk) and t < nk * 0.25
+        t := nk * nk / (p.preInv * p.s)
+    t
+
+method redraw(Pat p) =>
+    c = colourOf(p)
+    live = isLive(p)
+    if not na(p.lbl)
+        label.set_text(p.lbl, p.name + "\n" + statusText(p.status))
+        label.set_color(p.lbl, c)
+    if not na(p.legs)
+        for ln in p.legs
+            line.set_color(ln, c)
+    if not na(p.neckLn)
+        line.set_color(p.neckLn, c)
+        if live
+            line.set_xy2(p.neckLn, bar_index, (p.np0 + p.slope * (bar_index - p.n0)) * p.s)
+    if not na(p.cloneLn) and live
+        line.set_xy2(p.cloneLn, bar_index, (p.cp0 + p.slope * (bar_index - p.ci0)) * p.s)
+    if not na(p.ck) and na(p.tgtLn) and p.kind != "rect"
+        p.tgtLn := line.new(p.ck, realTarget(p), bar_index, realTarget(p), color = c, style = line.style_dotted, width = 2)
+        p.invLn := line.new(p.ck, p.postInv * p.s, bar_index, p.postInv * p.s, color = doneC, style = line.style_dotted)
+    if not na(p.tgtLn)
+        line.set_color(p.tgtLn, c)
+        if live
+            line.set_x2(p.tgtLn, bar_index)
+            line.set_x2(p.invLn, bar_index)
+
+// ───────────── status machine for tops / H&S (bear space), one bar at a time
+method step(Pat p, int k) =>
+    s = p.s
+    hh = hS(k, s)
+    ll = lS(k, s)
+    cc = cS(k, s)
+    if p.status == "forming"
+        if hh > p.preInv
+            p.status := "invalidated"
+        else
+            nk = p.np0 + p.slope * (k - p.n0)
+            broke = p.touch ? ll < nk - p.buf : cc < nk - p.buf
+            if broke
+                p.status := "confirmed"
+                p.ck := k
+                p.target := nk - p.height
+                p.neckBrk := nk
+                p.ext := ll
+            else if k - p.start > p.maxWait
+                p.status := "expired"
+    if p.status == "confirmed" or p.status == "near_target"
+        if k != p.ck and hh > p.postInv
+            p.status := "invalidated"
+        else
+            p.ext := math.min(p.ext, ll)
+            if ll <= p.target
+                p.status := "target_hit"
+            else
+                if p.status == "confirmed" and ll <= p.target + nearT * (p.neckBrk - p.target)
+                    p.status := "near_target"
+                if k - p.ck > p.maxLife
+                    p.status := "stale"
+
+// rectangles, real prices
+method stepRect(Pat p, int k) =>
+    off = bar_index - k
+    c = close[off]
+    h = high[off]
+    l = low[off]
+    ht = p.top - p.bot
+    if p.status == "forming"
+        if c > p.top
+            p.status := "confirmed"
+            p.ck := k
+            p.dir := 1
+            p.target := p.top + ht
+        else if c < p.bot
+            p.status := "confirmed"
+            p.ck := k
+            p.dir := -1
+            p.target := p.bot - ht
+        else if k - p.start > p.maxWait
+            p.status := "expired"
+    else if p.status == "confirmed" or p.status == "near_target"
+        up = p.dir == 1
+        if up ? c < p.bot : c > p.top
+            p.status := "invalidated"
+        else if up ? h >= p.target : l <= p.target
+            p.status := "target_hit"
+        else
+            if p.status == "confirmed" and math.abs(p.target - (up ? h : l)) <= nearT * ht
+                p.status := "near_target"
+            if k - p.ck > p.maxLife
+                p.status := "stale"
+
+// flags / pennants, bear space (pole down, counter-channel up, break below the lower line)
+method stepFlag(Pat p, int k) =>
+    s = p.s
+    hh = hS(k, s)
+    ll = lS(k, s)
+    cc = cS(k, s)
+    pole = p.topP - p.np0
+    if p.status == "forming"
+        p.hi := math.max(p.hi, hh)
+        if p.hi - p.np0 > fRetr * pole
+            p.status := "dead"
+        else if k - p.n0 > p.maxLen
+            p.status := "expired"
+        else
+            // inner swings after the pole bottom, known by the previous bar
+            int nH = 0
+            int nL = 0
+            int h0i = na
+            float h0p = na
+            int h1i = na
+            float h1p = na
+            int l1i = na
+            float l1p = na
+            n = array.size(fI)
+            if n > 0
+                for j = 0 to n - 1
+                    ii = array.get(fI, j)
+                    if ii > p.n0 and ii + fPiv <= k - 1
+                        kk = array.get(fK, j) * s
+                        pp = array.get(fP, j) * s
+                        if kk == 1
+                            nH += 1
+                            if nH == 1
+                                h0i := ii
+                                h0p := pp
+                            h1i := ii
+                            h1p := pp
+                        else
+                            nL += 1
+                            l1i := ii
+                            l1p := pp
+            p.valid := false
+            at = atrAt(p.n0)
+            if nH > 0 and nL > 0 and k - p.n0 >= fMinBars and l1p >= p.np0 - 0.25 * at
+                sl = (l1p - p.np0) / math.max(1, l1i - p.n0)
+                su = nH >= 2 ? (h1p - h0p) / math.max(1, h1i - h0i) : sl
+                flat = 0.05 * at
+                lowerK = p.np0 + sl * (k - p.n0)
+                upperK = h1p + su * (k - h1i)
+                isPen = su < -flat and sl > flat
+                isFlag = su >= -flat - 0.25 * math.abs(sl)
+                if sl >= -flat and (isPen or isFlag) and upperK > lowerK
+                    p.valid := true
+                    p.kind := isPen ? "pennant" : "flag"
+                    p.lslope := sl
+                    p.up0 := h1p
+                    p.ui0 := h1i
+                    p.uslope := su
+                    if nL >= 2 and cc < lowerK - 0.1 * atrAt(k)
+                        p.status := "confirmed"
+                        p.ck := k
+                        p.neckBrk := lowerK
+                        p.target := lowerK - pole
+                        p.postInv := p.hi
+                        p.ext := ll
+    else if p.status == "confirmed" or p.status == "near_target"
+        if cc > p.postInv
+            p.status := "invalidated"
+        else
+            p.ext := math.min(p.ext, ll)
+            if ll <= p.target
+                p.status := "target_hit"
+            else
+                if p.status == "confirmed" and ll <= p.target + nearT * pole
+                    p.status := "near_target"
+                if k - p.ck > math.max(20, (p.ck - p.n0) * 3)
+                    p.status := "stale"
+
+// ───────────── creating setups
+makeLegs(array<int> idx, int s) =>
+    array<line> out = array.new<line>()
+    c = s == 1 ? bearC : bullC
+    m = array.size(idx)
+    if m > 1
+        for j = 0 to m - 2
+            a = array.get(idx, j)
+            b = array.get(idx, j + 1)
+            out.push(line.new(array.get(sI, a), array.get(sP, a), array.get(sI, b), array.get(sP, b), color = c, width = 2))
+    out
+
+addPat(Pat p, array<int> idx) =>
+    p.legs := makeLegs(idx, p.s)
+    p.neckLn := line.new(p.n0, p.np0 * p.s, bar_index, (p.np0 + p.slope * (bar_index - p.n0)) * p.s, color = colourOf(p), style = line.style_dashed)
+    lastIdx = array.get(idx, array.size(idx) - 1)
+    p.lbl := label.new(array.get(sI, lastIdx), array.get(sP, lastIdx), "", style = p.s == 1 ? label.style_label_down : label.style_label_up, textcolor = color.white, size = size.small)
+    // replay the bars between the last pivot and its confirmation (this bar is stepped by the main loop)
+    if p.start <= bar_index - 1
+        for k = p.start to bar_index - 1
+            p.step(k)
+    p.redraw()
+    pats.push(p)
+
+dropByFirst(string kind, int s, int firstI) =>
+    n = array.size(pats)
+    if n > 0
+        for j = n - 1 to 0
+            q = array.get(pats, j)
+            if q.kind == kind and q.s == s and q.firstI == firstI
+                q.del()
+                pats.remove(j)
+
+detectTops(int s) =>
+    n = array.size(sI)
+    // window helpers in bear space
+    if n >= 3 and array.get(sK, n - 1) * s == 1 and array.get(sI, n - 3) >= last_bar_index - lookback
+        int tripleFound = 0
+        // triple: T1 N1 T2 N2 T3
+        if n >= 6 and showTops
+            i0 = array.get(sI, n - 5)
+            i4 = array.get(sI, n - 1)
+            p0 = array.get(sP, n - 5) * s
+            p1 = array.get(sP, n - 4) * s
+            p2 = array.get(sP, n - 3) * s
+            p3 = array.get(sP, n - 2) * s
+            p4 = array.get(sP, n - 1) * s
+            prior = array.get(sP, n - 6) * s
+            at = atrAt(i4)
+            hiT = math.max(p0, math.max(p2, p4))
+            loT = math.min(p0, math.min(p2, p4))
+            neck = math.min(p1, p3)
+            sep = i4 - i0
+            if hiT - loT <= math.min(eqAtr * 1.25 * at, eqHeight * 1.25 * (hiT - neck)) and loT - neck >= minHAtr * at and sep >= minSep * 2 and sep <= maxSep * 2 and prior < neck and reversalOk(p0, hiT - neck, i0, sep, s)
+                tripleFound := 1
+                dropByFirst("double", s, i0)
+                Pat p = Pat.new(kind = "triple", s = s, name = s == 1 ? "Triple Top" : "Triple Bottom", firstI = i0, lastI = i4, start = i4 + 1, n0 = i0, np0 = neck, preInv = hiT, postInv = hiT, height = hiT - neck, maxWait = math.max(20, sep), maxLife = math.max(30, sep * 2))
+                addPat(p, array.from(n - 5, n - 4, n - 3, n - 2, n - 1))
+        // double: T1 N T2
+        if n >= 4 and showTops and tripleFound == 0
+            i1 = array.get(sI, n - 3)
+            i2 = array.get(sI, n - 1)
+            h1 = array.get(sP, n - 3) * s
+            lo = array.get(sP, n - 2) * s
+            h2 = array.get(sP, n - 1) * s
+            prior = array.get(sP, n - 4) * s
+            at = atrAt(i2)
+            top = math.max(h1, h2)
+            ht = top - lo
+            sep = i2 - i1
+            if math.abs(h1 - h2) <= math.min(eqAtr * at, eqHeight * ht) and math.min(h1, h2) - lo >= minHAtr * at and sep >= minSep and sep <= maxSep and prior < lo and reversalOk(h1, ht, i1, sep, s)
+                Pat p = Pat.new(kind = "double", s = s, name = s == 1 ? "Double Top" : "Double Bottom", firstI = i1, lastI = i2, start = i2 + 1, n0 = i1, np0 = lo, preInv = top, postInv = top, height = ht, maxWait = math.max(20, sep * 2), maxLife = math.max(30, sep * 2))
+                addPat(p, array.from(n - 3, n - 2, n - 1))
+        // head & shoulders: LS N1 HD N2 RS
+        if n >= 6 and showHS
+            ils = array.get(sI, n - 5)
+            in1 = array.get(sI, n - 4)
+            ihd = array.get(sI, n - 3)
+            in2 = array.get(sI, n - 2)
+            irs = array.get(sI, n - 1)
+            pls = array.get(sP, n - 5) * s
+            pn1 = array.get(sP, n - 4) * s
+            phd = array.get(sP, n - 3) * s
+            pn2 = array.get(sP, n - 2) * s
+            prs = array.get(sP, n - 1) * s
+            ipr = array.get(sI, n - 6)
+            ppr = array.get(sP, n - 6) * s
+            at = atrAt(irs)
+            slope = (pn2 - pn1) / float(in2 - in1)
+            ht = phd - (pn1 + slope * (ihd - in1))
+            spanL = ihd - ils
+            spanR = irs - ihd
+            ratio = float(spanL) / math.max(spanR, 1)
+            neckLS = pn1 + slope * (ils - in1)
+            neckRS = pn1 + slope * (irs - in1)
+            neckPr = pn1 + slope * (ipr - in1)
+            if phd - math.max(pls, prs) >= headMin * at and ht >= minHAtr * at and pls > neckLS and prs > neckRS and math.abs(pls - prs) <= shSym * ht and ratio >= 1.0 / 3 and ratio <= 3 and irs - ils <= maxSep * 2 and ppr < neckPr and reversalOk(phd, ht, ils, irs - ils, s)
+                Pat p = Pat.new(kind = "hs", s = s, name = s == 1 ? "Head & Shoulders" : "Inverse H&S", firstI = ils, lastI = irs, start = irs + 1, n0 = in1, np0 = pn1, slope = slope, preInv = phd, postInv = prs, height = ht, touch = true, buf = hsBrk * at, maxWait = math.max(20, irs - ils), maxLife = math.max(30, (irs - ils) * 2), cp0 = pls, ci0 = ils)
+                p.cloneLn := line.new(ils, pls * s, bar_index, (pls + slope * (bar_index - ils)) * s, color = color.new(s == 1 ? bearC : bullC, 50), style = line.style_dotted)
+                addPat(p, array.from(n - 5, n - 4, n - 3, n - 2, n - 1))
+
+detectRect() =>
+    n = array.size(sI)
+    e = n - 1
+    if n >= 4 and showRect and array.get(sI, math.max(0, e - 3)) >= last_bar_index - lookback
+        at = atrAt(array.get(sI, e))
+        int best = -1
+        float hMax = na
+        float hMin = na
+        float lMax = na
+        float lMin = na
+        float bestTop = na
+        float bestBot = na
+        lowS = math.max(0, e - 11)
+        int nh = 0
+        int nl = 0
+        float hSum = 0.0
+        float lSum = 0.0
+        // grow the window backwards from the newest swing
+        for j = e to lowS
+            pj = array.get(sP, j)
+            if array.get(sK, j) == 1
+                nh += 1
+                hSum += pj
+                hMax := na(hMax) ? pj : math.max(hMax, pj)
+                hMin := na(hMin) ? pj : math.min(hMin, pj)
+            else
+                nl += 1
+                lSum += pj
+                lMax := na(lMax) ? pj : math.max(lMax, pj)
+                lMin := na(lMin) ? pj : math.min(lMin, pj)
+            if e - j >= 3 and nh >= 2 and nl >= 2
+                if hMax - hMin > rTol * at or lMax - lMin > rTol * at
+                    break
+                if hSum / nh - lSum / nl < rMinH * at
+                    break
+                if array.get(sI, e) - array.get(sI, j) >= rMinBars
+                    best := j
+                    bestTop := hMax
+                    bestBot := lMin
+        if best >= 0
+            firstI = array.get(sI, best)
+            lastI = array.get(sI, e)
+            span = lastI - firstI
+            Pat ex = na
+            m = array.size(pats)
+            if m > 0
+                for j = 0 to m - 1
+                    q = array.get(pats, j)
+                    if q.kind == "rect" and q.status == "forming" and q.lastI >= firstI
+                        ex := q
+            if na(ex)
+                ex := Pat.new(kind = "rect", s = 1, name = "Rectangle", firstI = firstI)
+                ex.legs := array.new<line>()
+                ex.legs.push(line.new(firstI, bestTop, bar_index, bestTop, color = rngC, width = 2))
+                ex.legs.push(line.new(firstI, bestBot, bar_index, bestBot, color = rngC, width = 2))
+                ex.lbl := label.new(firstI, bestTop, "", style = label.style_label_down, textcolor = color.white, size = size.small)
+                ex.tgtLn := line.new(lastI, bestTop + (bestTop - bestBot), bar_index, bestTop + (bestTop - bestBot), color = color.new(bullC, 60), style = line.style_dotted)
+                ex.invLn := line.new(lastI, bestBot - (bestTop - bestBot), bar_index, bestBot - (bestTop - bestBot), color = color.new(bearC, 60), style = line.style_dotted)
+                pats.push(ex)
+            ex.firstI := math.min(ex.firstI, firstI)
+            ex.lastI := lastI
+            ex.top := bestTop
+            ex.bot := bestBot
+            ex.start := lastI + 1
+            ex.maxWait := span + 20
+            ex.maxLife := span * 3 + 40
+            ex.status := "forming"
+            ex.dir := 0
+            ex.ck := na
+            line.set_xy1(ex.legs.get(0), ex.firstI, bestTop)
+            line.set_xy1(ex.legs.get(1), ex.firstI, bestBot)
+            if ex.start <= bar_index - 1
+                for k = ex.start to bar_index - 1
+                    ex.stepRect(k)
+
+newFlagCandidates(int s) =>
+    n = array.size(sI)
+    if n >= 2 and showFlags and array.get(sK, n - 1) * s == -1 and array.get(sI, n - 2) >= last_bar_index - lookback
+        topI = array.get(sI, n - 2)
+        botI = array.get(sI, n - 1)
+        topP = array.get(sP, n - 2) * s
+        botP = array.get(sP, n - 1) * s
+        pole = topP - botP
+        pb = botI - topI
+        // a deeper pole bottom replaces the old candidate
+        m = array.size(flags)
+        if m > 0
+            for j = m - 1 to 0
+                q = array.get(flags, j)
+                if q.s == s and q.topI == topI and q.status == "forming"
+                    q.del()
+                    flags.remove(j)
+        if pole >= poleAtr * atrAt(botI) and pb >= 2 and pb <= poleBars
+            Pat p = Pat.new(kind = "flag", s = s, name = "", topI = topI, topP = topP, n0 = botI, np0 = botP, hi = botP, firstI = topI, maxLen = math.min(fMaxBars, math.max(10, pb * 3)))
+            if botI + 1 <= bar_index - 1
+                for k = botI + 1 to bar_index - 1
+                    if p.status == "forming" or p.status == "confirmed" or p.status == "near_target"
+                        p.stepFlag(k)
+            flags.push(p)
+
+drawFlag(Pat p) =>
+    s = p.s
+    live = isLive(p)
+    c = live ? (s == 1 ? bearC : bullC) : doneC
+    p.name := (s == 1 ? "Bear " : "Bull ") + (p.kind == "pennant" ? "Pennant" : "Flag")
+    xEnd = live and na(p.ck) ? bar_index : nz(p.ck, bar_index)
+    yLow = (p.np0 + p.lslope * (xEnd - p.n0)) * s
+    yUp = (p.up0 + p.uslope * (xEnd - p.ui0)) * s
+    if na(p.lbl)
+        p.legs := array.new<line>()
+        p.legs.push(line.new(p.topI, p.topP * s, p.n0, p.np0 * s, color = c, width = 2))
+        p.neckLn := line.new(p.n0, p.np0 * s, xEnd, yLow, color = c, width = 2)
+        p.upLn := line.new(p.ui0, p.up0 * s, xEnd, yUp, color = c, width = 2)
+        p.lbl := label.new(p.n0, p.np0 * s, "", style = s == 1 ? label.style_label_up : label.style_label_down, textcolor = color.white, size = size.small)
+    line.set_xy2(p.neckLn, xEnd, yLow)
+    line.set_xy1(p.upLn, p.ui0, p.up0 * s)
+    line.set_xy2(p.upLn, xEnd, yUp)
+    line.set_color(p.neckLn, c)
+    line.set_color(p.upLn, c)
+    line.set_color(p.legs.get(0), c)
+    label.set_text(p.lbl, p.name + "\n" + statusText(p.status))
+    label.set_color(p.lbl, c)
+    if not na(p.ck) and na(p.tgtLn)
+        p.tgtLn := line.new(p.ck, p.target * s, bar_index, p.target * s, color = c, style = line.style_dotted, width = 2)
+    if not na(p.tgtLn)
+        line.set_color(p.tgtLn, c)
+        if live
+            line.set_x2(p.tgtLn, bar_index)
+
+// ───────────── per bar
+ph = ta.pivothigh(high, piv, piv)
+pl = ta.pivotlow(low, piv, piv)
+fph = ta.pivothigh(high, fPiv, fPiv)
+fpl = ta.pivotlow(low, fPiv, fPiv)
+
+if not na(fph) or not na(fpl)
+    gi = bar_index - fPiv
+    lowFirst = close[fPiv] >= open[fPiv]
+    if lowFirst
+        if not na(fpl)
+            addSwing(fI, fP, fK, gi, fpl, -1)
+        if not na(fph)
+            addSwing(fI, fP, fK, gi, fph, 1)
+    else
+        if not na(fph)
+            addSwing(fI, fP, fK, gi, fph, 1)
+        if not na(fpl)
+            addSwing(fI, fP, fK, gi, fpl, -1)
+
+newSwing(int i, float p, int k) =>
+    r = addSwing(sI, sP, sK, i, p, k)
+    if r > 0
+        detectTops(1)
+        detectTops(-1)
+        detectRect()
+        newFlagCandidates(1)
+        newFlagCandidates(-1)
+        // RSI divergence between the last two swings of this kind
+        n = array.size(sI)
+        if showDivs and n >= 3 and i >= last_bar_index - lookback
+            j = n - 3
+            ia = array.get(sI, j)
+            pa = array.get(sP, j)
+            sep = i - ia
+            ra = rsiS[bar_index - ia]
+            rb = rsiS[bar_index - i]
+            if sep >= 5 and sep <= 80 and array.get(sK, j) == k
+                if k == 1 and p > pa and rb < ra and math.max(ra, rb) >= rsiOB
+                    line.new(ia, pa, i, p, color = divC, width = 2)
+                    label.new(i, p, "Bear div", style = label.style_label_down, color = divC, textcolor = color.white, size = size.tiny)
+                if k == -1 and p < pa and rb > ra and math.min(ra, rb) <= rsiOS
+                    line.new(ia, pa, i, p, color = divC, width = 2)
+                    label.new(i, p, "Bull div", style = label.style_label_up, color = divC, textcolor = color.white, size = size.tiny)
+
+if not na(ph) or not na(pl)
+    gi = bar_index - piv
+    lowFirst = close[piv] >= open[piv]
+    if lowFirst
+        if not na(pl)
+            newSwing(gi, pl, -1)
+        if not na(ph)
+            newSwing(gi, ph, 1)
+    else
+        if not na(ph)
+            newSwing(gi, ph, 1)
+        if not na(pl)
+            newSwing(gi, pl, -1)
+
+// advance every live setup by this bar and redraw
+if array.size(pats) > 0
+    for j = array.size(pats) - 1 to 0
+        p = array.get(pats, j)
+        if isLive(p) and bar_index >= p.start
+            if p.kind == "rect"
+                p.stepRect(bar_index)
+            else
+                p.step(bar_index)
+        if p.kind == "rect"
+            c = colourOf(p)
+            label.set_text(p.lbl, "Rectangle\n" + statusText(p.status) + (p.dir == 1 ? " ↑" : p.dir == -1 ? " ↓" : ""))
+            label.set_color(p.lbl, c)
+            for ln in p.legs
+                line.set_color(ln, c)
+                if isLive(p)
+                    line.set_x2(ln, bar_index)
+            if isLive(p)
+                line.set_x2(p.tgtLn, bar_index)
+                line.set_x2(p.invLn, bar_index)
+        else
+            p.redraw()
+        if p.status == "expired" or (not isLive(p) and not showDone)
+            p.del()
+            pats.remove(j)
+        else if not isLive(p) and p.kind != "rect" and not na(p.neckLn)
+            line.set_x2(p.neckLn, bar_index)
+            pats.remove(j)
+        else if not isLive(p)
+            pats.remove(j)
+
+if array.size(flags) > 0
+    for j = array.size(flags) - 1 to 0
+        p = array.get(flags, j)
+        if isLive(p) and bar_index > p.n0
+            p.stepFlag(bar_index)
+        if p.status == "dead" or p.status == "expired" or (not isLive(p) and not showDone)
+            p.del()
+            flags.remove(j)
+        else if p.valid or not na(p.ck)
+            drawFlag(p)
+            if not isLive(p)
+                flags.remove(j)
+        else if not na(p.lbl)
+            // structure no longer valid this bar: hide until it is again
+            p.del()
+            p.lbl := na
+            p.tgtLn := na
+
+// keep memory bounded
+while array.size(pats) > 120
+    array.shift(pats)
+while array.size(flags) > 60
+    array.shift(flags)
