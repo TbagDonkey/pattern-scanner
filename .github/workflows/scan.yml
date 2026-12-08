@@ -41,6 +41,7 @@ jobs:
           DISCORD_WEBHOOK_CONFIRMED: ${{ secrets.DISCORD_WEBHOOK_CONFIRMED }}
           DISCORD_WEBHOOK_MOMENTUM: ${{ secrets.DISCORD_WEBHOOK_MOMENTUM }}
           DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
+          DISCORD_WEBHOOK_SETUPS: ${{ secrets.DISCORD_WEBHOOK_SETUPS }}
           SCAN_ALL: ${{ inputs.all }}
           SCAN_COINS: ${{ inputs.coins }}
         run: |

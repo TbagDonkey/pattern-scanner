@@ -15,18 +15,16 @@ Scans a crypto watchlist every 15 minutes on GitHub Actions and posts chart-patt
 - **Flags:** 🔥 the pattern itself is an RSI divergence · ⚠️ counter-trend on that timeframe (12/25 EMA plus 200 EMA).
 - **LOG.md:** rewritten every run with every live setup, so you can open it on your phone at any time.
 
-## Setups sheet (entry, stop, target)
+## Live setups board (#setups in Discord)
 
-`SETUPS.csv` is rewritten every run with every live 2h+ setup, one row each: side, status, current price, entry zone, entry type, stop, target, R:R, % to entry, % to target, RSI div, counter-trend, cross-exchange confluence, stacks and a TradingView link. Highest timeframe first, then closest to entry. "In zone = YES" means price is in the entry zone now.
+Every live 2h+ setup with its entry zone, stop, target and R:R, grouped by timeframe (highest first, then closest to entry). The board is a few messages in its own channel that the bot **edits in place** every run, so it's always one up-to-date list rather than a new post every 15 minutes. 📍 IN ZONE = price is in the entry zone now. The same list is saved as `SETUPS.csv` in the repo.
 
-- **Entry:** confirmed setups use the 0.618–0.65 of the move off the neckline (neckline retest until price has extended). Forming H&S use the cloned neckline (early entry). Forming double/triple tops use the neckline break. Unbroken ranges get a long row and a short row, entry on the break.
+- **Entry:** confirmed setups use the 0.618–0.65 of the move off the neckline (neckline retest until price has extended). Forming H&S use the cloned neckline (early entry). Forming double/triple tops use the neckline break. Unbroken ranges get a long line and a short line, entry on the break.
 - **Stop:** 0.3% beyond the highs / right shoulder / opposite range edge (`sheet.stop_buffer_pct` in `config.yaml`).
-- **Target:** measured move. Flags and pennants aren't listed on their own; they appear in the Stacks column.
-- Rows whose price is already through the stop or target drop off automatically.
+- **Target:** measured move. Flags and pennants aren't listed on their own; 🔗 marks a setup that has one (or another pattern) stacked on it.
+- Setups whose price is already through the stop or target drop off automatically.
 
-**Google Sheets (live):** new sheet → cell A1 → paste
-`=IMPORTDATA("https://raw.githubusercontent.com/TbagDonkey/pattern-scanner/main/SETUPS.csv")`
-It refreshes about once an hour on its own. Add filters (Data → Create a filter) to sort by R:R or % to entry. On a phone you can also just open `SETUPS.csv` on GitHub.
+**Setup:** create a channel called #setups (best made read-only for everyone but the webhook), add a webhook for it, and save its URL as the repo secret `DISCORD_WEBHOOK_SETUPS`. If you delete a board message, the bot reposts the whole board on the next run.
 
 ## Setup (about 10 minutes)
 
@@ -37,6 +35,7 @@ It refreshes about once an hour on its own. Add filters (Data → Create a filte
    - `DISCORD_WEBHOOK_CONFIRMED` → #patterns-confirmed (neckline breaks, near target, target hit, invalidated)
    - `DISCORD_WEBHOOK_MOMENTUM` → #zones-momentum (15m/30m/1h setups and RSI divs tied to a live HTF setup)
    - `DISCORD_WEBHOOK_LOG` → #bot-log (venue status, errors, crashes, daily check-in)
+   - `DISCORD_WEBHOOK_SETUPS` → #setups (live setups board with entry, stop and target, edited in place)
 4. **Allow the workflow to save the log:** open Settings → Actions → General → Workflow permissions → **Read and write**.
 5. **First run:** open the Actions tab → *Pattern scan* → Run workflow and tick **Scan every timeframe now**. The first message in Discord lists which exchanges GitHub's servers can reach.
 

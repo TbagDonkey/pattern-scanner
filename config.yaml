@@ -98,10 +98,11 @@ venues:
   - {id: coinbase_spot,    exchange: coinbase,    type: spot, quote: [USD, USDC], label: Coinbase spot,    tv: COINBASE}
   - {id: kraken_spot,      exchange: kraken,      type: spot, quote: [USD, USDT], label: Kraken spot,      tv: KRAKEN}
 
-# SETUPS.csv: running list of live setups (entry zone, stop, target, R:R), rewritten every run.
-# Pull it into Google Sheets with =IMPORTDATA("https://raw.githubusercontent.com/TbagDonkey/pattern-scanner/main/SETUPS.csv")
+# Live setups board: every live 2h+ setup with entry zone, stop, target and R:R, posted to #setups
+# (DISCORD_WEBHOOK_SETUPS) and edited in place every run. Also saved as SETUPS.csv in the repo.
 sheet:
   file: SETUPS.csv
+  board_messages: 8      # most Discord messages the board may use (lowest timeframes are cut first)
   tfs: [2h, 4h, 12h, 1d, 2d, 3d, 1w, 1M]
   stop_buffer_pct: 0.3   # stop sits this % beyond the highs / right shoulder / opposite range edge
 
