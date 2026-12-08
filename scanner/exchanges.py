@@ -14,7 +14,7 @@ PER_CALL = {"bybit": 1000, "binance": 1500, "okx": 300, "bitget": 1000, "gate": 
 STABLES = {"USDT", "USDC", "USDE", "FDUSD", "DAI", "TUSD", "USDD", "PYUSD", "BUSD", "USD1", "RLUSD", "USDS"}
 
 
-NON_CRYPTO_WORDS = {"equity", "equities", "stock", "stocks", "tradfi", "commodity", "commodities", "fx", "forex",
+NON_CRYPTO_WORDS = {"equity", "equities", "stock", "stocks", "tradfi", "tradifi", "commodity", "commodities", "fx", "forex",
                     "metal", "metals", "rwa", "xstock", "xstocks"}
 
 
