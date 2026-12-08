@@ -42,6 +42,8 @@ jobs:
           DISCORD_WEBHOOK_MOMENTUM: ${{ secrets.DISCORD_WEBHOOK_MOMENTUM }}
           DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
           DISCORD_WEBHOOK_SETUPS: ${{ secrets.DISCORD_WEBHOOK_SETUPS }}
+          DISCORD_WEBHOOK_TRADFI: ${{ secrets.DISCORD_WEBHOOK_TRADFI }}
+          DISCORD_WEBHOOK_TRADFI_SETUPS: ${{ secrets.DISCORD_WEBHOOK_TRADFI_SETUPS }}
           SCAN_ALL: ${{ inputs.all }}
           SCAN_COINS: ${{ inputs.coins }}
         run: |
@@ -56,7 +58,7 @@ jobs:
           git config user.name "pattern-scanner"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add LOG.md state/state.json
-          if [ -f SETUPS.csv ]; then git add SETUPS.csv; fi
+          for f in SETUPS.csv LOG_TRADFI.md SETUPS_TRADFI.csv; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --staged --quiet && exit 0
           git commit -q -m "scan $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase -q || true

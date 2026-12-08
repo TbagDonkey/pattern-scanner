@@ -76,14 +76,14 @@ class Hub:
         self.ex: dict[str, ccxt.Exchange] = {}
         self.ex_error: dict[str, str] = {}
         self.prefer_resample = set(cfg.get("resample_always", ["2d", "3d"]))
-        self.non_crypto = {c.upper() for c in cfg.get("screener", {}).get("non_crypto", [])}
-        self.flagged: set[str] = set()   # coins an exchange marks as stocks / commodities / FX
+        scr = cfg.get("screener", {})
+        self.non_crypto = {c.upper() for c in scr.get("tradfi", scr.get("non_crypto", []))}
+        self.flagged: set[str] = set()   # coins an exchange marks as stocks / indexes / commodities / FX
+        self.crypto: set[str] = set()    # coins listed as crypto on at least one venue
 
-    def blocked(self, coin: str) -> bool:
-        """Listed in config, or flagged as non-crypto and not listed as crypto on any reachable venue."""
-        if coin in self.non_crypto:
-            return True
-        return coin in self.flagged and not any(coin in v.index for v in self.venues.values() if v.reachable)
+    def is_tradfi(self, coin: str) -> bool:
+        """Stocks, indexes, commodities, FX: listed in config, or flagged by an exchange and never listed as crypto."""
+        return coin in self.non_crypto or (coin in self.flagged and coin not in self.crypto)
 
     # ---------- setup
     def _make(self, name: str):
@@ -132,10 +132,13 @@ class Hub:
             key = norm_base(m["base"])
             if key in STABLES:
                 continue
-            if not is_crypto(m) or key in self.non_crypto:
-                self.flagged.add(key)
-                continue
+            crypto = is_crypto(m)
+            (self.crypto if crypto else self.flagged).add(key)
             cur = v.index.get(key)
+            if cur is not None and crypto != is_crypto(cur):
+                if crypto:
+                    v.index[key] = m   # same ticker as a stock on this venue: the crypto market wins
+                continue
             # prefer the first quote listed in config (e.g. USDT over USDC)
             if cur is None or v.quotes.index(m["quote"] if v.type == "spot" else m["settle"]) < \
                     v.quotes.index(cur["quote"] if v.type == "spot" else cur["settle"]):

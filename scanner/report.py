@@ -14,11 +14,11 @@ def _when(ms):
     return time.strftime("%d %b %H:%M", time.gmtime(ms / 1000))
 
 
-def write(path: str, state: dict, meta: dict, main_tfs: list[str]):
+def write(path: str, state: dict, meta: dict, main_tfs: list[str], title: str = "Pattern scanner log"):
     pats = list(state["patterns"].values())
     now = meta["now"]
     rank = {tf: i for i, tf in enumerate(ORDER)}
-    out = [f"# Pattern scanner log", "",
+    out = [f"# {title}", "",
            f"Updated **{_when(now)} UTC** · {meta['coins']} coins ({meta['source']}) · "
            f"timeframes scanned this run: {', '.join(label(t) for t in meta['due']) or 'none'}", "",
            "Venues: " + " · ".join(f"{'🟢' if ok else '🔴'} {name}" for name, ok in meta["venues"]), ""]

@@ -17,7 +17,7 @@ from .notify import Discord, div_embed, pattern_embed
 from .patterns import ACTIVE, DEFAULTS, analyse
 from .timeframes import ORDER, TF_MS, label, now_ms
 
-CHANNELS = ("forming", "confirmed", "momentum", "log")
+CHANNELS = ("forming", "confirmed", "momentum", "log", "tradfi")
 RANK = {"forming": 0, "confirmed": 1, "near_target": 2}
 TERMINAL = ("target_hit", "invalidated", "expired", "stale")
 T0 = time.time()
@@ -72,18 +72,34 @@ def main(argv=None):
     main_tfs = cfg["channels"]["main_tfs"]
     ltf_tfs = cfg["channels"]["ltf_tfs"]
 
-    def write_sheet(state, at):
-        """SETUPS.csv plus the live setups board in Discord (#setups, edited in place every run)."""
+    tf_cfg = cfg.get("tradfi") or {}
+    MARKETS = [  # (market, LOG file, CSV file, board webhook env, board state key, board title, log title)
+        ("crypto", cfg.get("log_file", "LOG.md"), (cfg.get("sheet") or {}).get("file", "SETUPS.csv"),
+         "DISCORD_WEBHOOK_SETUPS", "board", "📋 Live setups (2h+)", "Pattern scanner log"),
+        ("tradfi", tf_cfg.get("log_file", "LOG_TRADFI.md"), tf_cfg.get("sheet_file", "SETUPS_TRADFI.csv"),
+         "DISCORD_WEBHOOK_TRADFI_SETUPS", "board_tradfi", "📈 Stocks & indexes: live setups (2h+)",
+         "Stocks & indexes log"),
+    ]
+    if args.dry_run:
+        MARKETS = [(m, f"/tmp/pattern-scanner-dry/{os.path.basename(a)}", f"/tmp/pattern-scanner-dry/{os.path.basename(b)}",
+                    c, d, e, f) for m, a, b, c, d, e, f in MARKETS]
+
+    def write_outputs(state, meta):
+        """Per market: LOG*.md, SETUPS*.csv and the live setups board in Discord (edited in place every run)."""
         sc = cfg.get("sheet") or {}
-        rows = sheet.build(state, at, sc.get("tfs", main_tfs), sc.get("stop_buffer_pct", 0.3),
-                           sc.get("range_plans_max_tf", "3d"))
-        sheet.write(sc.get("file", "SETUPS.csv"), rows)
-        try:
-            board.sync(os.environ.get("DISCORD_WEBHOOK_SETUPS"), board.render(rows, at, sc.get("board_messages", 8)),
-                       state, log=log, dry_run=args.dry_run)
-        except Exception as e:  # the board must never stop the scan from saving its state
-            log(f"board error: {type(e).__name__} {e}")
-        log(f"setups: {len(rows)}")
+        for market, log_file, csv_file, env, key, title, log_title in MARKETS:
+            sub = {**state, "patterns": {k: r for k, r in state["patterns"].items()
+                                         if r.get("market", "crypto") == market}}
+            report.write(log_file, sub, meta, main_tfs, title=log_title)
+            rows = sheet.build(sub, meta["now"], sc.get("tfs", main_tfs), sc.get("stop_buffer_pct", 0.3),
+                               sc.get("range_plans_max_tf", "3d"))
+            sheet.write(csv_file, rows)
+            try:
+                board.sync(os.environ.get(env), board.render(rows, meta["now"], sc.get("board_messages", 8), title),
+                           state, log=log, dry_run=args.dry_run, key=key)
+            except Exception as e:  # the board must never stop the scan from saving its state
+                log(f"board error: {type(e).__name__} {e}")
+            log(f"{market} setups: {len(rows)}")
     discord = Discord({ch: os.environ.get(f"DISCORD_WEBHOOK_{ch.upper()}") for ch in CHANNELS},
                       dry_run=args.dry_run, log=log)
     errors: list[str] = []
@@ -115,30 +131,29 @@ def main(argv=None):
     if args.coins:
         coins, source = [c.strip().upper() for c in args.coins.split(",")], "manual list"
     else:
-        if not wl.get("coins") or now - wl.get("updated", 0) > scfg.get("refresh_hours", 24) * 3600_000:
+        if not wl.get("coins") or wl.get("v") != 2 or now - wl.get("updated", 0) > scfg.get("refresh_hours", 24) * 3600_000:
             coins, source = hub.screen(scfg)
             coins = [c for c in coins if c not in set(scfg.get("exclude", []))]
             coins = list(dict.fromkeys(scfg.get("include", []) + coins))[: scfg.get("max_coins", 200)]
             if coins:
-                st["watchlist"] = wl = {"coins": coins, "source": source, "updated": now}
+                st["watchlist"] = wl = {"coins": coins, "source": source, "updated": now, "v": 2}
             log(f"watchlist refreshed: {len(coins)} coins from {source}")
         coins, source = wl.get("coins", []), wl.get("source", "?")
-    # crypto only: drop stock / commodity / FX perps (also from a watchlist cached before this filter existed)
-    dropped = [c for c in coins if hub.blocked(c)]
-    if dropped:
-        coins = [c for c in coins if not hub.blocked(c)]
-        log(f"non-crypto skipped: {', '.join(dropped[:40])}")
-    for pid in [k for k, r in st["patterns"].items() if hub.blocked(r["coin"])]:
-        del st["patterns"][pid]
+    # stocks / indexes / commodities are scanned too, but logged and alerted separately
+    tradfi = {c for c in coins if hub.is_tradfi(c)}
+    if not cfg.get("tradfi", {}).get("enabled", True):
+        coins = [c for c in coins if c not in tradfi]
+    for r in st["patterns"].values():
+        r["market"] = "tradfi" if hub.is_tradfi(r["coin"]) else "crypto"
+    log(f"stocks/indexes in the watchlist: {', '.join(sorted(tradfi)[:40]) or 'none'}")
 
     # ---------- which timeframes closed since the last run
     tfs = [t.strip() for t in args.tfs.split(",")] if args.tfs else cfg["timeframes"]
     due = [tf for tf in tfs if args.all or st["last_open"].get(tf) != hub.clock.last_closed_open(tf, now)]
     log(f"due timeframes: {due or 'none'}  ({len(coins)} coins)")
     if not due:
-        report.write(cfg.get("log_file", "LOG.md"), st, dict(now=now, coins=len(coins), source=source, due=[],
-                     venues=[(v.label, v.reachable) for v in hub.venues.values()]), main_tfs)
-        write_sheet(st, now)
+        write_outputs(st, dict(now=now, coins=len(coins), source=source, due=[],
+                      venues=[(v.label, v.reachable) for v in hub.venues.values()]))
         save_state(st_path, st)
         return 0
 
@@ -241,7 +256,8 @@ def main(argv=None):
                         alert = S
                 else:
                     pid = f"{coin}-{tf}-{p['type']}-{p['dir'] if p['type'] != 'rect' else 'r'}-{p['first_t']}"
-                    rec = {"id": pid, "coin": coin, "tf": tf, "status": S, "seen": now, "alerted": []}
+                    rec = {"id": pid, "coin": coin, "tf": tf, "status": S, "seen": now, "alerted": [],
+                           "market": "tradfi" if coin in tradfi else "crypto"}
                     st["patterns"][pid] = rec
                     idx.setdefault((coin, tf, p["type"]), []).append(pid)
                     if p["ev_i"] < n - 1 - fresh - piv:
@@ -326,6 +342,8 @@ def main(argv=None):
         e = pattern_embed({**rec, "status": rec["status"]})
         ch = ("confirmed" if rec.get("stacks") and cfg["alerts"].get("stacks_to_confirmed", True)
               else "momentum" if tf in ltf_tfs else "forming" if rec["status"] == "forming" else "confirmed")
+        if coin in tradfi:
+            ch = "tradfi"
         discord.add(ch, e)
 
     # ---------- LTF RSI divergences, only where they matter for a live HTF setup
@@ -351,7 +369,7 @@ def main(argv=None):
                         break
                 if ctx:
                     v = hub.venues[vid]
-                    discord.add("momentum", div_embed({"div": d, "coin": coin, "tf": tf, "context": ctx,
+                    discord.add("tradfi" if coin in tradfi else "momentum", div_embed({"div": d, "coin": coin, "tf": tf, "context": ctx,
                                                   "venue_label": v.label, "tv": v.tv_symbol(coin)}))
 
     # ---------- housekeeping
@@ -381,9 +399,8 @@ def main(argv=None):
         discord.add("log", {"title": "📋 Scanner run" + (" — daily check-in" if not (errors or incomplete) else ""),
                             "description": desc[:4000], "color": 0x34495E})
     discord.flush()
-    report.write(cfg.get("log_file", "LOG.md"), st, dict(now=now, coins=len(coins), source=source, due=due,
-                 venues=[(v.label, v.reachable) for v in hub.venues.values()]), main_tfs)
-    write_sheet(st, now)
+    write_outputs(st, dict(now=now, coins=len(coins), source=source, due=due,
+                  venues=[(v.label, v.reachable) for v in hub.venues.values()]))
     save_state(st_path, st)
     log(f"done: {n_alerts} alerts, {live} live setups tracked")
     return 0
