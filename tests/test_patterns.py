@@ -136,3 +136,61 @@ def test_huge_weekly_pattern_target_stays_positive():
     res = analyse(b, {"fresh_bars": 60})
     for p in res["patterns"]:
         assert p["target"] is None or p["target"] > 0, (p["name"], p["target"])
+
+
+def _flag_path(breakout):
+    wp = [(0, 1.40), (20, 1.38), (40, 1.665), (46, 1.62), (52, 1.650), (58, 1.605), (64, 1.640), (70, 1.592),
+          (75, 1.605)]
+    if breakout:
+        wp += [(80, 1.70), (84, 1.72)]
+    return path(wp, noise=0.003, seed=4)
+
+
+def test_bull_flag_forming_then_breaking():
+    res = analyse(_flag_path(False), {"fresh_bars": 10})
+    fl = [p for p in res["patterns"] if p["type"] in ("flag", "pennant") and p["dir"] == "bull"]
+    assert fl and fl[0]["status"] == "forming", [(p["name"], p["status"]) for p in res["patterns"]]
+    res = analyse(_flag_path(True), {"fresh_bars": 10})
+    fl = [p for p in res["patterns"] if p["type"] in ("flag", "pennant") and p["dir"] == "bull"]
+    assert fl and fl[0]["status"] in ("confirmed", "near_target"), [(p["name"], p["status"]) for p in res["patterns"]]
+    assert fl[0]["target"] > 1.85  # breakout + pole (~0.28)
+
+
+def test_bear_pennant():
+    wp = [(0, 2.0), (15, 2.02), (35, 1.70), (40, 1.80), (45, 1.72), (50, 1.78), (55, 1.735), (58, 1.76), (62, 1.66), (64, 1.65)]
+    res = analyse(path(wp, noise=0.003, seed=5), {"fresh_bars": 10})
+    pn = [p for p in res["patterns"] if p["type"] in ("flag", "pennant") and p["dir"] == "bear"]
+    assert pn and pn[0]["status"] in ("confirmed", "near_target"), [(p["name"], p["status"]) for p in res["patterns"]]
+
+
+def _recs(res, tf="1h"):
+    out = []
+    for i, p in enumerate(res["patterns"]):
+        p["_close"] = res["last_close"]
+        out.append({"id": str(i), "coin": "ICP", "tf": tf, "status": p["status"], "p": p})
+    return out
+
+
+def test_stack_double_bottom_plus_bull_flag():
+    # ICP 1h: double bottom 1.36 / 1.37, neckline ~1.52, rally to 1.665 (target ~1.68 not reached), bull flag
+    wp = [(0, 1.75), (30, 1.36), (45, 1.52), (60, 1.37), (80, 1.60), (90, 1.665), (96, 1.625), (102, 1.652),
+          (108, 1.612), (114, 1.645), (120, 1.603), (125, 1.615)]
+    res = analyse(path(wp, noise=0.003, seed=6), {"fresh_bars": 20})
+    from scanner import stacks
+    recs = _recs(res)
+    names = {(r["p"]["name"], r["status"]) for r in recs}
+    assert any(n == "Double Bottom" and st in ("confirmed", "near_target") for n, st in names), names
+    flag = next(r for r in recs if r["p"]["type"] in ("flag", "pennant") and r["p"]["dir"] == "bull")
+    found = stacks.find(flag, recs)
+    assert any(k == "continuation" and "Double Bottom" in txt for k, txt in found), found
+
+
+def test_stack_bear_pennant_at_range_low():
+    from scanner import stacks
+    rng = {"id": "r", "coin": "X", "tf": "4h", "status": "forming",
+           "p": {"type": "rect", "dir": "range", "name": "Rectangle", "top": 110.0, "bottom": 100.0,
+                 "target_up": 120.0, "target_down": 90.0, "target": None}}
+    pen = {"id": "p", "coin": "X", "tf": "1h", "status": "forming",
+           "p": {"type": "pennant", "dir": "bear", "name": "Bear Pennant", "_close": 101.5, "target": 97.0}}
+    found = stacks.find(pen, [rng, pen])
+    assert found and found[0][0] == "range_edge" and "breakdown" in found[0][1]

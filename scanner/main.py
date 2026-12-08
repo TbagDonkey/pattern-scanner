@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import yaml
 
-from . import report
+from . import report, stacks
 from .confluence import cluster, same_pattern, score
 from .exchanges import Hub
 from .notify import Discord, div_embed, pattern_embed
@@ -183,7 +183,8 @@ def main(argv=None):
 
     fresh = cfg.get("detection", {}).get("fresh_bars", DEFAULTS["fresh_bars"])
     pending = []  # (rec, cluster, coin, tf)
-    for tf in sorted(due, key=lambda t: -ORDER.index(t)):  # higher timeframes first so LTF gating sees them
+    cands = []  # (rec, alert, cluster, coin, tf) for every setup that is new or changed this run
+    for tf in sorted(due, key=lambda t: -ORDER.index(t)):
         piv = det_cfg(cfg, tf)["pivot"]
         for coin in coins:
             per_venue = results.get((coin, tf))
@@ -211,24 +212,42 @@ def main(argv=None):
                     rec = {"id": pid, "coin": coin, "tf": tf, "status": S, "seen": now, "alerted": []}
                     st["patterns"][pid] = rec
                     idx.setdefault((coin, tf, p["type"]), []).append(pid)
-                    is_fresh = p["ev_i"] >= n - 1 - fresh - piv
-                    if is_fresh and S in ("confirmed", "near_target"):
+                    if p["ev_i"] < n - 1 - fresh - piv:
+                        rec.update(p=p, ev_t=p["ev_t"], venue=v.id, venue_label=v.label, updated=now,
+                                   tv=v.tv_symbol(coin) or f"BYBIT:{coin}USDT.P")
+                        continue  # old news: track quietly
+                    if S in ("confirmed", "near_target"):
                         alert = S
-                    elif is_fresh and S == "forming" and p["type"] in cfg["alerts"]["forming_types"] \
+                    elif S == "forming" and p["type"] in cfg["alerts"]["forming_types"] \
                             and tf in cfg["alerts"]["forming_tfs"]:
                         alert = S
                 rec.update(p=p, ev_t=p["ev_t"], venue=v.id, venue_label=v.label,
                            tv=v.tv_symbol(coin) or hub.venues[order[0]].tv_symbol(coin) or f"BYBIT:{coin}USDT.P",
                            updated=now)
-                if alert and tf in ltf_tfs and cfg["alerts"].get("ltf_require_htf", True):
-                    ctx = htf_context(coin)
-                    if not ctx:
-                        alert = None
-                    else:
-                        r0 = ctx[0]
-                        rec["context"] = f"HTF: {r0['p']['name']} {label(r0['tf'])} {r0['status'].replace('_', ' ')}"
-                if alert:
-                    pending.append((rec, cl, coin, tf))
+                cands.append((rec, alert, cl, coin, tf))
+
+    # ---------- stacks + LTF gating, once every setup of this run is in state
+    max_steps = cfg["alerts"].get("stack_max_tf_steps", 5)
+    for rec, alert, cl, coin, tf in cands:
+        stk = []
+        if rec["status"] in ACTIVE:
+            live = [r for r in st["patterns"].values() if r["coin"] == coin and r["status"] in ACTIVE and "p" in r]
+            stk = stacks.find(rec, live, max_steps)
+        seen = set(rec.get("stack_seen", []))
+        fresh_stk = [txt for _, txt in stk if txt not in seen]
+        rec["stacks"] = [txt for _, txt in stk]
+        if alert and tf in ltf_tfs and cfg["alerts"].get("ltf_require_htf", True) and not stk:
+            ctx = htf_context(coin)
+            if not ctx:
+                alert = None
+            else:
+                r0 = ctx[0]
+                rec["context"] = f"HTF: {r0['p']['name']} {label(r0['tf'])} {r0['status'].replace('_', ' ')}"
+        if not alert and fresh_stk:
+            alert = "stack"
+        if alert:
+            rec["stack_seen"] = sorted(seen | set(fresh_stk))
+            pending.append((rec, cl, coin, tf))
 
     # ---------- confluence: check the remaining exchanges only for setups that are about to alert
     need: dict[str, list] = {}
@@ -273,7 +292,9 @@ def main(argv=None):
         rec["conf"] = score({"members": members}, with_data, labels, kinds)
         rec["alerted"].append(rec["status"])
         e = pattern_embed({**rec, "status": rec["status"]})
-        discord.add("momentum" if tf in ltf_tfs else "forming" if rec["status"] == "forming" else "confirmed", e)
+        ch = ("confirmed" if rec.get("stacks") and cfg["alerts"].get("stacks_to_confirmed", True)
+              else "momentum" if tf in ltf_tfs else "forming" if rec["status"] == "forming" else "confirmed")
+        discord.add(ch, e)
 
     # ---------- LTF RSI divergences, only where they matter for a live HTF setup
     for tf in [t for t in due if t in cfg["alerts"]["div_tfs"]]:

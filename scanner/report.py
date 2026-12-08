@@ -22,6 +22,15 @@ def write(path: str, state: dict, meta: dict, main_tfs: list[str]):
            f"Updated **{_when(now)} UTC** · {meta['coins']} coins ({meta['source']}) · "
            f"timeframes scanned this run: {', '.join(label(t) for t in meta['due']) or 'none'}", "",
            "Venues: " + " · ".join(f"{'🟢' if ok else '🔴'} {name}" for name, ok in meta["venues"]), ""]
+    stk = [p for p in pats if p.get("stacks") and p["status"] in ("forming", "confirmed", "near_target")]
+    if stk:
+        stk.sort(key=lambda p: (-rank[p["tf"]], -p["ev_t"]))
+        out += [f"## 🔥 Stacks ({len(stk)})", "", "| Coin | TF | Setup | Status | Why | Chart |", "|---|---|---|---|---|---|"]
+        for p in stk[:60]:
+            chart = f"[TV]({tv_url(p['tv'], p['tf'])})" if p.get("tv") else ""
+            out.append(f"| {p['coin']} | {label(p['tf'])} | {p['p']['name']} | {p['status'].replace('_', ' ')} | "
+                       f"{'<br>'.join(p['stacks'])} | {chart} |")
+        out.append("")
     for key, title in SECTIONS:
         if key == "closed":
             rows = [p for p in pats if p["status"] in ("target_hit", "invalidated") and now - p["ev_t"] < 72 * 3600_000]
