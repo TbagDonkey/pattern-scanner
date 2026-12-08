@@ -176,7 +176,8 @@ def main(argv=None):
         return None
 
     def htf_context(coin):
-        live = [r for r in st["patterns"].values() if r["coin"] == coin and r["tf"] in main_tfs and r["status"] in ACTIVE]
+        ctx_tfs = cfg["alerts"].get("ltf_context_tfs", ["2h", "4h", "12h", "1d"])
+        live = [r for r in st["patterns"].values() if r["coin"] == coin and r["tf"] in ctx_tfs and r["status"] in ACTIVE]
         live.sort(key=lambda r: -ORDER.index(r["tf"]))
         return live
 
