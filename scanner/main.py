@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import yaml
 
-from . import report, sheet, stacks
+from . import board, report, sheet, stacks
 from .confluence import cluster, same_pattern, score
 from .exchanges import Hub
 from .notify import Discord, div_embed, pattern_embed
@@ -73,10 +73,16 @@ def main(argv=None):
     ltf_tfs = cfg["channels"]["ltf_tfs"]
 
     def write_sheet(state, at):
+        """SETUPS.csv plus the live setups board in Discord (#setups, edited in place every run)."""
         sc = cfg.get("sheet") or {}
-        n = sheet.write(sc.get("file", "SETUPS.csv"), state, dict(now=at), sc.get("tfs", main_tfs),
-                        sc.get("stop_buffer_pct", 0.3))
-        log(f"SETUPS.csv: {n} setups")
+        rows = sheet.build(state, at, sc.get("tfs", main_tfs), sc.get("stop_buffer_pct", 0.3))
+        sheet.write(sc.get("file", "SETUPS.csv"), rows)
+        try:
+            board.sync(os.environ.get("DISCORD_WEBHOOK_SETUPS"), board.render(rows, at, sc.get("board_messages", 8)),
+                       state, log=log, dry_run=args.dry_run)
+        except Exception as e:  # the board must never stop the scan from saving its state
+            log(f"board error: {type(e).__name__} {e}")
+        log(f"setups: {len(rows)}")
     discord = Discord({ch: os.environ.get(f"DISCORD_WEBHOOK_{ch.upper()}") for ch in CHANNELS},
                       dry_run=args.dry_run, log=log)
     errors: list[str] = []

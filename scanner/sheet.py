@@ -75,8 +75,8 @@ def _sane(pl: dict) -> bool:
     return stop < lo <= hi < tgt if pl["side"] == "Long" else tgt < lo <= hi < stop
 
 
-def write(path: str, state: dict, meta: dict, main_tfs: list[str], stop_buffer_pct: float = 0.3):
-    now = meta["now"]
+def build(state: dict, now: int, main_tfs: list[str], stop_buffer_pct: float = 0.3) -> list[dict]:
+    """Every live 2h+ setup as a row (CSV columns plus _raw values used by the Discord board)."""
     px = state.get("px", {})
     rank = {tf: i for i, tf in enumerate(ORDER)}
     rows = []
@@ -117,9 +117,15 @@ def write(path: str, state: dict, meta: dict, main_tfs: list[str], stop_buffer_p
                 "YES" if q.get("is_div") else "", "YES" if q.get("counter_trend") else "",
                 f"{c['n']}/{c['of']}" if c else "", " | ".join(rec.get("stacks") or []),
                 _when(rec.get("ev_t")), tv_url(rec["tv"], rec["tf"]) if rec.get("tv") else "", _when(now)])) | {
-                "_rank": rank[rec["tf"]], "_dist": abs(to_entry) if to_entry is not None else 1e9})
+                "_rank": rank[rec["tf"]], "_dist": abs(to_entry) if to_entry is not None else 1e9,
+                "_dir": q["dir"], "_lo": pl["lo"], "_hi": pl["hi"], "_stop": stop, "_target": pl["target"],
+                "_to_entry": to_entry})
     # highest timeframe first, then whatever is closest to its entry
     rows.sort(key=lambda r: (-r["_rank"], r["_dist"]))
+    return rows
+
+
+def write(path: str, rows: list[dict]) -> int:
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
         w.writeheader()
