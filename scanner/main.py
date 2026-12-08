@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import yaml
 
-from . import report, stacks
+from . import report, sheet, stacks
 from .confluence import cluster, same_pattern, score
 from .exchanges import Hub
 from .notify import Discord, div_embed, pattern_embed
@@ -64,12 +64,19 @@ def main(argv=None):
     if args.dry_run:  # never touch the real state or log when testing
         st_path = "/tmp/pattern-scanner-dry/state.json"
         cfg["log_file"] = "/tmp/pattern-scanner-dry/LOG.md"
+        cfg.setdefault("sheet", {})["file"] = "/tmp/pattern-scanner-dry/SETUPS.csv"
         os.makedirs("/tmp/pattern-scanner-dry", exist_ok=True)
     st = load_state(st_path)
     now = now_ms()
     budget = cfg.get("max_runtime_minutes", 18) * 60
     main_tfs = cfg["channels"]["main_tfs"]
     ltf_tfs = cfg["channels"]["ltf_tfs"]
+
+    def write_sheet(state, at):
+        sc = cfg.get("sheet") or {}
+        n = sheet.write(sc.get("file", "SETUPS.csv"), state, dict(now=at), sc.get("tfs", main_tfs),
+                        sc.get("stop_buffer_pct", 0.3))
+        log(f"SETUPS.csv: {n} setups")
     discord = Discord({ch: os.environ.get(f"DISCORD_WEBHOOK_{ch.upper()}") for ch in CHANNELS},
                       dry_run=args.dry_run, log=log)
     errors: list[str] = []
@@ -117,6 +124,7 @@ def main(argv=None):
     if not due:
         report.write(cfg.get("log_file", "LOG.md"), st, dict(now=now, coins=len(coins), source=source, due=[],
                      venues=[(v.label, v.reachable) for v in hub.venues.values()]), main_tfs)
+        write_sheet(st, now)
         save_state(st_path, st)
         return 0
 
@@ -162,6 +170,16 @@ def main(argv=None):
 
     with ThreadPoolExecutor(max(1, len(jobs))) as pool:
         list(pool.map(run, jobs.values()))
+
+    # ---------- latest close per coin (freshest candle across the scanned timeframes) for SETUPS.csv
+    px = st.setdefault("px", {})
+    for (coin, tf), per_venue in results.items():
+        for vid in order:
+            res = per_venue.get(vid)
+            if res and res.get("last_close"):
+                if res["last_t"] + TF_MS[tf] > px.get(coin, {}).get("t", 0):
+                    px[coin] = {"c": res["last_close"], "t": res["last_t"] + TF_MS[tf]}
+                break
 
     # ---------- track setups
     idx: dict[tuple, list] = {}
@@ -351,6 +369,7 @@ def main(argv=None):
     discord.flush()
     report.write(cfg.get("log_file", "LOG.md"), st, dict(now=now, coins=len(coins), source=source, due=due,
                  venues=[(v.label, v.reachable) for v in hub.venues.values()]), main_tfs)
+    write_sheet(st, now)
     save_state(st_path, st)
     log(f"done: {n_alerts} alerts, {live} live setups tracked")
     return 0

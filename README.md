@@ -15,6 +15,19 @@ Scans a crypto watchlist every 15 minutes on GitHub Actions and posts chart-patt
 - **Flags:** 🔥 the pattern itself is an RSI divergence · ⚠️ counter-trend on that timeframe (12/25 EMA plus 200 EMA).
 - **LOG.md:** rewritten every run with every live setup, so you can open it on your phone at any time.
 
+## Setups sheet (entry, stop, target)
+
+`SETUPS.csv` is rewritten every run with every live 2h+ setup, one row each: side, status, current price, entry zone, entry type, stop, target, R:R, % to entry, % to target, RSI div, counter-trend, cross-exchange confluence, stacks and a TradingView link. Highest timeframe first, then closest to entry. "In zone = YES" means price is in the entry zone now.
+
+- **Entry:** confirmed setups use the 0.618–0.65 of the move off the neckline (neckline retest until price has extended). Forming H&S use the cloned neckline (early entry). Forming double/triple tops use the neckline break. Unbroken ranges get a long row and a short row, entry on the break.
+- **Stop:** 0.3% beyond the highs / right shoulder / opposite range edge (`sheet.stop_buffer_pct` in `config.yaml`).
+- **Target:** measured move. Flags and pennants aren't listed on their own; they appear in the Stacks column.
+- Rows whose price is already through the stop or target drop off automatically.
+
+**Google Sheets (live):** new sheet → cell A1 → paste
+`=IMPORTDATA("https://raw.githubusercontent.com/TbagDonkey/pattern-scanner/main/SETUPS.csv")`
+It refreshes about once an hour on its own. Add filters (Data → Create a filter) to sort by R:R or % to entry. On a phone you can also just open `SETUPS.csv` on GitHub.
+
 ## Setup (about 10 minutes)
 
 1. **Create a repo** on GitHub (public is recommended, see *Minutes* below) and upload everything in this folder, including the hidden `.github` folder.
