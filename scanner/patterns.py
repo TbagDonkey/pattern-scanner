@@ -412,7 +412,8 @@ def analyse(bars: Bars, cfg_over: dict | None = None) -> dict:
             target = neck_now * neck_now / p["top"]
         gp = None
         if w["ext"] is not None:
-            ext, top = w["ext"], p["top"]
+            # fib from the post-break extreme back to the invalidation (the highs; the right shoulder for H&S)
+            ext, top = w["ext"], (p["rs"] if p["type"] == "hs" else p["top"])
             gp = sorted([float((ext + (top - ext) * 0.618) * s), float((ext + (top - ext) * 0.65) * s)])
         is_div = None
         if p.get("div_pair"):
