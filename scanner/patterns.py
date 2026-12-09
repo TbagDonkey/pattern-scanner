@@ -32,17 +32,18 @@ DEFAULTS = {
     "shoulder_sym": 0.6,    # |LS - RS| as a fraction of pattern height
     "hs_break_atr": 0.1,    # H&S confirms on a wick through the neckline by this much (no close needed)
     "rect_tol_atr": 1.0,    # range highs (and lows) must sit within this band
-    "rect_min_height_atr": 2.5,
-    "rect_min_bars": 15,
+    "rect_min_height_atr": 3.0,
+    "rect_min_bars": 25,
+    "rect_min_swings": 5,      # at least 3 touches of one edge and 2 of the other
     "eq_height": 0.25,         # ...and within 25% of the pattern's height (stops lower highs in a flag counting)
     "min_impulse_ratio": 0.3,  # reversal height must be >= 30% of the move into it, else it's a consolidation
     "impulse_lookback": 3.0,   # the move into it is measured over 3x the pattern's width
     "flag_pivot": 2,           # finer swings inside a flag
-    "pole_min_atr": 4.0,       # the pole must be a strong move...
+    "pole_min_atr": 6.0,       # the pole must be a strong move...
     "pole_max_bars": 30,       # ...made quickly
     "flag_min_bars": 4,
     "flag_max_bars": 40,
-    "flag_max_retrace": 0.618, # a flag that retraces more than this of the pole is no longer a flag
+    "flag_max_retrace": 0.5,   # a flag that retraces more than this of the pole is no longer a flag
     "near_target": 0.15,    # 'near target' once 85% of the measured move is done
     "fresh_bars": 3,        # an event is alertable if it happened in the last N closed candles
     "rsi_len": 14, "rsi_ob": 70, "rsi_os": 30,
@@ -212,7 +213,7 @@ def _rects(sw, h, l, c, a, cfg):
                 break
             if np.mean(hs) - np.mean(ls) < cfg["rect_min_height_atr"] * at:
                 break
-            if sw[e].i - sw[s].i >= cfg["rect_min_bars"]:
+            if sw[e].i - sw[s].i >= cfg["rect_min_bars"] and e - s + 1 >= cfg["rect_min_swings"]:
                 best = s
         if best is None:
             e -= 1
@@ -276,7 +277,7 @@ def _flags(sw, fine, h, l, c, a, cfg):
         pole, pb, at = top.p - bot.p, bot.i - top.i, a[bot.i]
         if pole < cfg["pole_min_atr"] * at or not (2 <= pb <= cfg["pole_max_bars"]):
             continue
-        max_len = min(cfg["flag_max_bars"], max(10, pb * 3))
+        max_len = min(cfg["flag_max_bars"], max(8, pb * 2))
         fh = [x for x in fine if x.k == "H" and x.i > bot.i]
         fl = [x for x in fine if x.k == "L" and x.i > bot.i]
         r = None
@@ -308,7 +309,7 @@ def _flags(sw, fine, h, l, c, a, cfg):
             if kind is None or upper(k) <= lower(k):
                 lines = None
                 continue
-            lines = (kind, lower, upper, sl, su)
+            lines = (kind, lower, upper, sl, su, len(kh), len(kl))
             # breakout needs a flag with two swings on the breakout side and a clean close through the line
             if len(kl) >= 2 and c[k] < lower(k) - 0.1 * a[k]:
                 brk = lower(k)
@@ -319,7 +320,9 @@ def _flags(sw, fine, h, l, c, a, cfg):
         if r is None:
             if k < N - 1:  # ran out of time without breaking
                 continue
-            kind, lower, upper, sl, su = lines
+            kind, lower, upper, sl, su, nh, nl = lines
+            if nh < 2 or nl < 2:  # not a flag until both lines have two touches
+                continue
             out.append(dict(type=kind, piv=[(top, "P0"), (bot, "P1")], pole=pole, status="forming", ev=bot.i,
                             ck=None, target=lower(N - 1) - pole, invalid=hi, neck_now=lower(N - 1),
                             upper_now=upper(N - 1), brk=None, ext=None, width=N - 1 - bot.i))

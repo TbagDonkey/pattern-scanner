@@ -291,6 +291,9 @@ def main(argv=None):
             else:
                 r0 = ctx[0]
                 rec["context"] = f"HTF: {r0['p']['name']} {label(r0['tf'])} {r0['status'].replace('_', ' ')}"
+        if alert and not stk and rec["p"]["type"] in ("flag", "pennant") and \
+                ORDER.index(tf) < ORDER.index(cfg["alerts"].get("flag_min_tf", "4h")):
+            alert = None  # small flags matter only as part of a bigger play
         if not alert and fresh_stk:
             alert = "stack"
         if alert:
