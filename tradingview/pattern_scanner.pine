@@ -209,7 +209,7 @@ method redraw(Pat p) =>
     c = colourOf(p)
     live = isLive(p)
     if not na(p.lbl)
-        label.set_text(p.lbl, p.name + "\n" + statusText(p.status))
+        label.set_text(p.lbl, p.name + " · " + statusText(p.status))
         label.set_color(p.lbl, c)
     if not na(p.legs)
         for ln in p.legs
@@ -315,15 +315,15 @@ method stepFlag(Pat p, int k) =>
         else if k - p.n0 > p.maxLen
             p.status := "expired"
         else
-            // inner swings after the pole bottom, known by the previous bar
+            // inner swings after the pole bottom, known by the previous bar.
+            // support = shallowest line from the pole end under every low; resistance = line from the
+            // highest high over every later high (same as the scanner and TradingView's own patterns)
             int nH = 0
             int nL = 0
-            int h0i = na
-            float h0p = na
-            int h1i = na
-            float h1p = na
-            int l1i = na
-            float l1p = na
+            float sl = na
+            float minLow = na
+            int hmI = na
+            float hmP = na
             n = array.size(fI)
             if n > 0
                 for j = 0 to n - 1
@@ -333,25 +333,33 @@ method stepFlag(Pat p, int k) =>
                         pp = array.get(fP, j) * s
                         if kk == 1
                             nH += 1
-                            if nH == 1
-                                h0i := ii
-                                h0p := pp
-                            h1i := ii
-                            h1p := pp
+                            if na(hmP) or pp > hmP
+                                hmP := pp
+                                hmI := ii
                         else
                             nL += 1
-                            l1i := ii
-                            l1p := pp
+                            m = (pp - p.np0) / math.max(1, ii - p.n0)
+                            sl := na(sl) ? m : math.min(sl, m)
+                            minLow := na(minLow) ? pp : math.min(minLow, pp)
+            float su = sl
+            int nLater = 0
+            if nH > 0 and n > 0
+                for j = 0 to n - 1
+                    ii = array.get(fI, j)
+                    if ii > hmI and ii + fPiv <= k - 1 and array.get(fK, j) * s == 1
+                        m = (array.get(fP, j) * s - hmP) / (ii - hmI)
+                        su := nLater == 0 ? m : math.max(su, m)
+                        nLater += 1
             p.valid := false
             at = atrAt(p.n0)
-            if nH > 0 and nL > 0 and k - p.n0 >= fMinBars and l1p >= p.np0 - 0.25 * at
-                sl = (l1p - p.np0) / math.max(1, l1i - p.n0)
-                su = nH >= 2 ? (h1p - h0p) / math.max(1, h1i - h0i) : sl
+            if nH > 0 and nL > 0 and k - p.n0 >= fMinBars and minLow >= p.np0 - 0.25 * at
                 flat = 0.05 * at
                 lowerK = p.np0 + sl * (k - p.n0)
-                upperK = h1p + su * (k - h1i)
-                isPen = su < -flat and sl > flat
-                isFlag = su >= -flat - 0.25 * math.abs(sl)
+                upperK = hmP + su * (k - hmI)
+                isPen = sl > flat and su < 0.5 * sl
+                isFlag = su >= -flat
+                h1p = hmP
+                h1i = hmI
                 if sl >= -flat and (isPen or isFlag) and upperK > lowerK
                     p.valid := nH >= 2 and nL >= 2  // drawn once both lines have two touches
                     p.kind := isPen ? "pennant" : "flag"
@@ -577,7 +585,7 @@ newFlagCandidates(int s) =>
                     q.del()
                     flags.remove(j)
         if pole >= poleAtr * atrAt(botI) and pb >= 2 and pb <= poleBars
-            Pat p = Pat.new(kind = "flag", s = s, name = "", topI = topI, topP = topP, n0 = botI, np0 = botP, hi = botP, firstI = topI, maxLen = math.min(fMaxBars, math.max(8, pb * 2)))
+            Pat p = Pat.new(kind = "flag", s = s, name = "", topI = topI, topP = topP, n0 = botI, np0 = botP, hi = botP, firstI = topI, maxLen = math.min(fMaxBars, math.max(12, pb * 4)))
             if botI + 1 <= bar_index - 1
                 for k = botI + 1 to bar_index - 1
                     if p.status == "forming" or p.status == "confirmed" or p.status == "near_target"
@@ -605,7 +613,7 @@ drawFlag(Pat p) =>
     line.set_color(p.neckLn, c)
     line.set_color(p.upLn, c)
     line.set_color(p.legs.get(0), c)
-    label.set_text(p.lbl, p.name + "\n" + statusText(p.status))
+    label.set_text(p.lbl, p.name + " · " + statusText(p.status))
     label.set_color(p.lbl, c)
     if not na(p.ck) and na(p.tgtLn)
         p.tgtLn := line.new(p.ck, p.target * s, bar_index, p.target * s, color = c, style = line.style_dotted, width = 2)
@@ -715,7 +723,7 @@ drawPlan(Pat p) =>
             if showPlanLb
                 rrU = rrOf(p.top, p.top, p.bot * (1 - stopBuf / 100), p.top + ht)
                 rrD = rrOf(p.bot, p.bot, p.top * (1 + stopBuf / 100), tDown)
-                planLabels.push(label.new(bar_index + planExt, (p.top + p.bot) / 2, "Range · break plans\n↑ long > " + px(p.top) + "  R:R " + str.tostring(rrU, "#.##") + "\n↓ short < " + px(p.bot) + "  R:R " + str.tostring(rrD, "#.##"), style = label.style_label_left, color = color.new(rngC, 30), textcolor = color.white, size = size.small))
+                planLabels.push(label.new(bar_index + planExt, (p.top + p.bot) / 2, "Range · ↑ long > " + px(p.top) + "  R:R " + str.tostring(rrU, "#.##") + " · ↓ short < " + px(p.bot) + "  R:R " + str.tostring(rrD, "#.##"), style = label.style_label_left, color = color.new(rngC, 30), textcolor = color.white, size = size.small))
     else
         [lo, hi, st, tg, kd, side] = planOf(p)
         if side != 0
@@ -730,7 +738,7 @@ drawPlan(Pat p) =>
                 drawLevel(x0, tg, tpC, "TP " + px(tg))
             if showPlanLb
                 inZ = close >= lo * 0.997 and close <= hi * 1.003
-                txt = (side == 1 ? "LONG" : "SHORT") + " · " + p.name + "\n" + kd + "\nEntry " + (lo == hi ? px(lo) : px(lo) + "–" + px(hi)) + "\nSL " + px(st) + " · TP " + px(tg) + "\nR:R " + str.tostring(rrOf(lo, hi, st, tg), "#.##") + (inZ ? "\n📍 IN ZONE" : "")
+                txt = (side == 1 ? "LONG" : "SHORT") + " · " + p.name + " · " + kd + " · Entry " + (lo == hi ? px(lo) : px(lo) + "–" + px(hi)) + " · SL " + px(st) + " · TP " + px(tg) + " · R:R " + str.tostring(rrOf(lo, hi, st, tg), "#.##") + (inZ ? " · 📍 IN ZONE" : "")
                 planLabels.push(label.new(bar_index + planExt, (lo + hi) / 2, txt, style = label.style_label_left, color = color.new(side == 1 ? bullC : bearC, 20), textcolor = color.white, size = size.small))
     true
 
@@ -815,7 +823,7 @@ if array.size(pats) > 0
                 p.wasIn := inNow
         if p.kind == "rect"
             c = colourOf(p)
-            label.set_text(p.lbl, "Rectangle\n" + statusText(p.status) + (p.dir == 1 ? " ↑" : p.dir == -1 ? " ↓" : ""))
+            label.set_text(p.lbl, "Rectangle · " + statusText(p.status) + (p.dir == 1 ? " ↑" : p.dir == -1 ? " ↓" : ""))
             label.set_color(p.lbl, c)
             for ln in p.legs
                 line.set_color(ln, c)

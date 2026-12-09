@@ -277,7 +277,7 @@ def _flags(sw, fine, h, l, c, a, cfg):
         pole, pb, at = top.p - bot.p, bot.i - top.i, a[bot.i]
         if pole < cfg["pole_min_atr"] * at or not (2 <= pb <= cfg["pole_max_bars"]):
             continue
-        max_len = min(cfg["flag_max_bars"], max(8, pb * 2))
+        max_len = min(cfg["flag_max_bars"], max(12, pb * 4))
         fh = [x for x in fine if x.k == "H" and x.i > bot.i]
         fl = [x for x in fine if x.k == "L" and x.i > bot.i]
         r = None
@@ -292,20 +292,23 @@ def _flags(sw, fine, h, l, c, a, cfg):
             kl = [x for x in fl if x.i + fp <= k - 1]
             if not kh or not kl or k - bot.i < cfg["flag_min_bars"]:
                 continue
-            lo_pt = kl[-1]
-            if lo_pt.p < bot.p - 0.25 * at:  # a lower low means the pole is still extending
+            if min(x.p for x in kl) < bot.p - 0.25 * at:  # a lower low means the pole is still extending
                 lines = None
                 continue
-            lower, sl = _line(bot.i, bot.p, lo_pt.i, lo_pt.p)
-            if len(kh) >= 2:
-                upper, su = _line(kh[0].i, kh[0].p, kh[-1].i, kh[-1].p)
-            else:
-                upper, su = (lambda q, b=kh[-1].p, i0=kh[-1].i, m=sl: b + m * (q - i0)), sl
+            # support: from the pole end, the shallowest line that stays under every low (like TradingView)
+            sl = min((x.p - bot.p) / (x.i - bot.i) for x in kl)
+            lower = (lambda q, b=bot.p, i0=bot.i, m=sl: b + m * (q - i0))
+            # resistance: from the highest high, the line that stays over every later high
+            hm = max(kh, key=lambda x: x.p)
+            later = [x for x in kh if x.i > hm.i]
+            su = max((x.p - hm.p) / (x.i - hm.i) for x in later) if later else sl
+            upper = (lambda q, b=hm.p, i0=hm.i, m=su: b + m * (q - i0))
             flat = 0.05 * at
             if sl < -flat:
                 lines = None
                 continue
-            kind = "pennant" if (su < -flat and sl > flat) else "flag" if su >= -flat - 0.25 * abs(sl) else None
+            # converging = pennant, roughly parallel = flag
+            kind = "pennant" if (sl > flat and su < 0.5 * sl) else "flag" if su >= -flat else None
             if kind is None or upper(k) <= lower(k):
                 lines = None
                 continue
