@@ -252,7 +252,7 @@ def main(argv=None):
                             rec["p"] = p
                         continue
                     rec["status"] = S
-                    if S in ("confirmed", "near_target", "target_hit") or (S == "invalidated" and rec.get("alerted")):
+                    if S in ("confirmed", "near_target", "target_hit") or (S == "invalidated" and rec.get("alerted") and cfg["alerts"].get("invalidated", False)):
                         alert = S
                 else:
                     pid = f"{coin}-{tf}-{p['type']}-{p['dir'] if p['type'] != 'rect' else 'r'}-{p['first_t']}"

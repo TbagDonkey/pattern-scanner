@@ -12,7 +12,8 @@ showHS    = input.bool(true, "Head & shoulders / inverse", group = grpP)
 showRect  = input.bool(true, "Rectangles", group = grpP)
 showFlags = input.bool(true, "Flags & pennants", group = grpP)
 showDivs  = input.bool(true, "RSI divergences", group = grpP)
-showDone  = input.bool(true, "Keep closed setups (target hit / invalidated) in grey", group = grpP)
+showDone  = input.bool(true, "Keep setups that hit target (grey)", group = grpP)
+showInv   = input.bool(false, "Show invalidated setups", group = grpP)
 lookback  = input.int(300, "Only draw setups from the last N candles (scanner lookback)", minval = 50, group = grpP)
 
 grpD = "Detection (same as config.yaml)"
@@ -825,7 +826,7 @@ if array.size(pats) > 0
                 line.set_x2(p.invLn, bar_index)
         else
             p.redraw()
-        if p.status == "expired" or (not isLive(p) and not showDone)
+        if p.status == "expired" or (not isLive(p) and not showDone) or (p.status == "invalidated" and not showInv)
             p.del()
             pats.remove(j)
         else if not isLive(p) and p.kind != "rect" and not na(p.neckLn)
@@ -839,7 +840,7 @@ if array.size(flags) > 0
         p = array.get(flags, j)
         if isLive(p) and bar_index > p.n0
             p.stepFlag(bar_index)
-        if p.status == "dead" or p.status == "expired" or (not isLive(p) and not showDone)
+        if p.status == "dead" or p.status == "expired" or (not isLive(p) and not showDone) or (p.status == "invalidated" and not showInv)
             p.del()
             flags.remove(j)
         else if p.valid or not na(p.ck)

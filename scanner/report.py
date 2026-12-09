@@ -7,7 +7,7 @@ from .notify import fmt, tv_url
 from .timeframes import ORDER, label
 
 SECTIONS = [("near_target", "🎯 Near target — watch for reversal"), ("confirmed", "✅ Confirmed (neckline broken)"),
-            ("forming", "⏳ Forming"), ("closed", "📕 Closed in the last 72h")]
+            ("forming", "⏳ Forming"), ("closed", "🎯 Hit target in the last 72h")]
 
 
 def _when(ms):
@@ -33,7 +33,7 @@ def write(path: str, state: dict, meta: dict, main_tfs: list[str], title: str = 
         out.append("")
     for key, title in SECTIONS:
         if key == "closed":
-            rows = [p for p in pats if p["status"] in ("target_hit", "invalidated") and now - p["ev_t"] < 72 * 3600_000]
+            rows = [p for p in pats if p["status"] == "target_hit" and now - p["ev_t"] < 72 * 3600_000]
         else:
             rows = [p for p in pats if p["status"] == key and (p["tf"] in main_tfs or p.get("alerted"))]
         if not rows:
