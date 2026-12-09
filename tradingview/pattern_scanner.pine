@@ -29,14 +29,14 @@ headMin   = input.float(0.4, "H&S head clearance (ATR)", group = grpD)
 shSym     = input.float(0.6, "H&S shoulder symmetry (x height)", group = grpD)
 hsBrk     = input.float(0.1, "H&S neckline wick-break (ATR)", group = grpD)
 rTol      = input.float(1.0, "Rectangle edge tolerance (ATR)", group = grpD)
-rMinH     = input.float(2.5, "Rectangle min height (ATR)", group = grpD)
-rMinBars  = input.int(15, "Rectangle min bars", group = grpD)
+rMinH     = input.float(3.0, "Rectangle min height (ATR)", group = grpD)
+rMinBars  = input.int(25, "Rectangle min bars", group = grpD)
 fPiv      = input.int(2, "Flag inner pivot", minval = 1, group = grpD)
-poleAtr   = input.float(4.0, "Flag pole min (ATR)", group = grpD)
+poleAtr   = input.float(6.0, "Flag pole min (ATR)", group = grpD)
 poleBars  = input.int(30, "Flag pole max bars", group = grpD)
 fMinBars  = input.int(4, "Flag min bars", group = grpD)
 fMaxBars  = input.int(40, "Flag max bars", group = grpD)
-fRetr     = input.float(0.618, "Flag max retrace of pole", group = grpD)
+fRetr     = input.float(0.5, "Flag max retrace of pole", group = grpD)
 nearT     = input.float(0.15, "'Near target' when this much of the move is left", group = grpD)
 rsiOB     = input.int(70, "RSI overbought", group = grpD)
 rsiOS     = input.int(30, "RSI oversold", group = grpD)
@@ -349,7 +349,7 @@ method stepFlag(Pat p, int k) =>
                 isPen = su < -flat and sl > flat
                 isFlag = su >= -flat - 0.25 * math.abs(sl)
                 if sl >= -flat and (isPen or isFlag) and upperK > lowerK
-                    p.valid := true
+                    p.valid := nH >= 2 and nL >= 2  // drawn once both lines have two touches
                     p.kind := isPen ? "pennant" : "flag"
                     p.lslope := sl
                     p.up0 := h1p
@@ -511,7 +511,7 @@ detectRect() =>
                     break
                 if hSum / nh - lSum / nl < rMinH * at
                     break
-                if array.get(sI, e) - array.get(sI, j) >= rMinBars
+                if array.get(sI, e) - array.get(sI, j) >= rMinBars and e - j + 1 >= 5
                     best := j
                     bestTop := hMax
                     bestBot := lMin
@@ -569,7 +569,7 @@ newFlagCandidates(int s) =>
                     q.del()
                     flags.remove(j)
         if pole >= poleAtr * atrAt(botI) and pb >= 2 and pb <= poleBars
-            Pat p = Pat.new(kind = "flag", s = s, name = "", topI = topI, topP = topP, n0 = botI, np0 = botP, hi = botP, firstI = topI, maxLen = math.min(fMaxBars, math.max(10, pb * 3)))
+            Pat p = Pat.new(kind = "flag", s = s, name = "", topI = topI, topP = topP, n0 = botI, np0 = botP, hi = botP, firstI = topI, maxLen = math.min(fMaxBars, math.max(8, pb * 2)))
             if botI + 1 <= bar_index - 1
                 for k = botI + 1 to bar_index - 1
                     if p.status == "forming" or p.status == "confirmed" or p.status == "near_target"
