@@ -194,3 +194,15 @@ def test_stack_bear_pennant_at_range_low():
            "p": {"type": "pennant", "dir": "bear", "name": "Bear Pennant", "_close": 101.5, "target": 97.0}}
     found = stacks.find(pen, [rng, pen])
     assert found and found[0][0] == "range_edge" and "breakdown" in found[0][1]
+
+
+def test_bnb_4h_pennant_still_forming():
+    # BNBUSDT 4h, 9 Dec 2026: 574 -> 399 pole, then higher lows 410 / 437 under flat highs 470 / 467.
+    # v2 drew the support through the nearest small low, called the dip to 437 a breakdown and said "flag".
+    wp = [(0, 520), (10, 545), (14, 530), (20, 574), (29, 399), (32, 422), (34, 411), (45, 470), (51, 437),
+          (55, 467), (57, 455), (60, 452)]
+    res = analyse(path(wp, noise=1.5, seed=9), {"fresh_bars": 20})
+    bear = [p for p in res["patterns"] if p["type"] in ("flag", "pennant") and p["dir"] == "bear"]
+    assert bear, [(p["name"], p["status"]) for p in res["patterns"]]
+    assert bear[0]["status"] == "forming", (bear[0]["name"], bear[0]["status"])
+    assert bear[0]["type"] == "pennant"
