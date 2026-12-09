@@ -227,6 +227,7 @@ method redraw(Pat p) =>
         if live
             line.set_x2(p.tgtLn, bar_index)
             line.set_x2(p.invLn, bar_index)
+    true
 
 // ───────────── status machine for tops / H&S (bear space), one bar at a time
 method step(Pat p, int k) =>
@@ -260,6 +261,7 @@ method step(Pat p, int k) =>
                     p.status := "near_target"
                 if k - p.ck > p.maxLife
                     p.status := "stale"
+    true
 
 // rectangles, real prices
 method stepRect(Pat p, int k) =>
@@ -296,6 +298,7 @@ method stepRect(Pat p, int k) =>
                 p.status := "near_target"
             if k - p.ck > p.maxLife
                 p.status := "stale"
+    true
 
 // flags / pennants, bear space (pole down, counter-channel up, break below the lower line)
 method stepFlag(Pat p, int k) =>
@@ -374,6 +377,7 @@ method stepFlag(Pat p, int k) =>
                     p.status := "near_target"
                 if k - p.ck > math.max(20, (p.ck - p.n0) * 3)
                     p.status := "stale"
+    true
 
 // ───────────── creating setups
 makeLegs(array<int> idx, int s) =>
@@ -407,6 +411,7 @@ dropByFirst(string kind, int s, int firstI) =>
             if q.kind == kind and q.s == s and q.firstI == firstI
                 q.del()
                 pats.remove(j)
+    true
 
 detectTops(int s) =>
     n = array.size(sI)
@@ -475,6 +480,7 @@ detectTops(int s) =>
                 Pat p = Pat.new(kind = "hs", s = s, name = s == 1 ? "Head & Shoulders" : "Inverse H&S", firstI = ils, lastI = irs, start = irs + 1, n0 = in1, np0 = pn1, slope = slope, preInv = phd, postInv = prs, height = ht, touch = true, buf = hsBrk * at, maxWait = math.max(20, irs - ils), maxLife = math.max(30, (irs - ils) * 2), cp0 = pls, ci0 = ils)
                 p.cloneLn := line.new(ils, pls * s, bar_index, (pls + slope * (bar_index - ils)) * s, color = color.new(s == 1 ? bearC : bullC, 50), style = line.style_dotted)
                 addPat(p, array.from(n - 5, n - 4, n - 3, n - 2, n - 1))
+    true
 
 detectRect() =>
     n = array.size(sI)
@@ -550,6 +556,7 @@ detectRect() =>
             if ex.start <= bar_index - 1
                 for k = ex.start to bar_index - 1
                     ex.stepRect(k)
+    true
 
 newFlagCandidates(int s) =>
     n = array.size(sI)
@@ -575,6 +582,7 @@ newFlagCandidates(int s) =>
                     if p.status == "forming" or p.status == "confirmed" or p.status == "near_target"
                         p.stepFlag(k)
             flags.push(p)
+    true
 
 drawFlag(Pat p) =>
     s = p.s
@@ -604,6 +612,7 @@ drawFlag(Pat p) =>
         line.set_color(p.tgtLn, c)
         if live
             line.set_x2(p.tgtLn, bar_index)
+    true
 
 // ───────────── trade plans (same rules as scanner/sheet.py)
 // entry zone = fibA–fibB pullback from the post-break extreme back to the invalidation (highs / right shoulder /
@@ -688,6 +697,7 @@ drawLevel(int x0, float y, color c, string txt) =>
     planLines.push(line.new(x0, y, x1, y, color = c, style = line.style_dashed, width = 1))
     if txt != ""
         planLabels.push(label.new(x1, y, txt, style = label.style_label_left, color = color.new(c, 85), textcolor = c, size = size.tiny))
+    true
 
 drawPlan(Pat p) =>
     x0 = math.max(nz(p.ck, p.lastI), bar_index - 400)
@@ -721,6 +731,7 @@ drawPlan(Pat p) =>
                 inZ = close >= lo * 0.997 and close <= hi * 1.003
                 txt = (side == 1 ? "LONG" : "SHORT") + " · " + p.name + "\n" + kd + "\nEntry " + (lo == hi ? px(lo) : px(lo) + "–" + px(hi)) + "\nSL " + px(st) + " · TP " + px(tg) + "\nR:R " + str.tostring(rrOf(lo, hi, st, tg), "#.##") + (inZ ? "\n📍 IN ZONE" : "")
                 planLabels.push(label.new(bar_index + planExt, (lo + hi) / 2, txt, style = label.style_label_left, color = color.new(side == 1 ? bullC : bearC, 20), textcolor = color.white, size = size.small))
+    true
 
 // ───────────── per bar
 ph = ta.pivothigh(high, piv, piv)
@@ -766,6 +777,7 @@ newSwing(int i, float p, int k) =>
                 if k == -1 and p < pa and rb > ra and math.min(ra, rb) <= rsiOS
                     line.new(ia, pa, i, p, color = divC, width = 2)
                     label.new(i, p, "Bull div", style = label.style_label_up, color = divC, textcolor = color.white, size = size.tiny)
+    true
 
 if not na(ph) or not na(pl)
     gi = bar_index - piv
