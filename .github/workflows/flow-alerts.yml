@@ -1,0 +1,35 @@
+# Posts what the Flow dashboard (TbagDonkey/Flow) finds: forming patterns to #patterns-forming, breaks and results to
+# #patterns-confirmed, RSI divergences at key levels to #zones-momentum.
+name: Flow alerts
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"   # GitHub often runs it later
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: flow-alerts
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post new alerts
+        env:
+          DISCORD_WEBHOOK_CONFIRMED: ${{ secrets.DISCORD_WEBHOOK_CONFIRMED }}
+          DISCORD_WEBHOOK_FORMING: ${{ secrets.DISCORD_WEBHOOK_FORMING }}
+          DISCORD_WEBHOOK_MOMENTUM: ${{ secrets.DISCORD_WEBHOOK_MOMENTUM }}
+        run: python3 flow_relay.py
+      - name: Remember what was posted
+        if: always()
+        run: |
+          [ -f state/flow_sent.json ] || exit 0
+          git config user.name "flow-alerts"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/flow_sent.json
+          git diff --staged --quiet && exit 0
+          git commit -q -m "flow alerts $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 3; done
+          exit 1
