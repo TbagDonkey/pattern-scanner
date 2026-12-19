@@ -1,10 +1,10 @@
 # Pattern scanner log
 
-Updated **19 Dec 20:08 UTC** · 81 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h, 2h, 4h
+Updated **19 Dec 20:41 UTC** · 81 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
-## 🔥 Stacks (131)
+## 🔥 Stacks (132)
 
 | Coin | TF | Setup | Status | Why | Chart |
 |---|---|---|---|---|---|
@@ -55,12 +55,12 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | NMR | 1h | Bear Flag | confirmed | Bear Flag 1h inside confirmed Head & Shoulders 2h: target 6.88 still 8.5% away<br>Bear Flag 1h inside confirmed Double Top 1h: target 7.21 still 4.1% away<br>Bear Flag 1h inside confirmed Rectangle 1h: target 7.11 still 5.5% away<br>Bear Flag 1h inside confirmed Double Top 2h: target 7.21 still 4.1% away | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=60) |
 | HYPE | 1h | Double Top | forming | Double Top 1h in the pullback zone of confirmed Head & Shoulders 4h: target 41.93 | [TV](https://www.tradingview.com/chart/?symbol=OKX:HYPEUSDT.P&interval=60) |
 | TRUMP | 30m | Double Top | confirmed | Double Top 30m at the high of the 2h range 0.7134–0.7831: short back to 0.7134<br>Double Top 30m in the pullback zone of confirmed Double Top 1h: target 0.6901<br>Double Top 30m in the pullback zone of confirmed Double Top 2h: target 0.6901 | [TV](https://www.tradingview.com/chart/?symbol=OKX:TRUMPUSDT.P&interval=30) |
+| GIGGLE | 30m | Head & Shoulders | forming | Head & Shoulders 30m at the high of the 2h range 15.69–16.97: short back to 15.69 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=30) |
 | NMR | 30m | Inverse H&S | forming | Inverse H&S 30m at the Double Top 1h target 7.21: reversal setup<br>Inverse H&S 30m at the Double Top 2h target 7.21: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=30) |
 | GIGGLE | 30m | Triple Top | forming | Triple Top 30m at the high of the 2h range 15.69–16.97: short back to 15.69 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=30) |
 | O | 30m | Bear Flag | confirmed | Bear Flag 30m inside confirmed Double Top 2h: target 0.5238 still 16.0% away<br>Bear Flag 30m inside confirmed Bear Pennant 30m: target 0.2796 still 55.1% away<br>Bear Flag 30m inside confirmed Triple Top 30m: target 0.4702 still 24.6% away | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
 | O | 30m | Triple Top | confirmed | Triple Top 30m in the pullback zone of confirmed Double Top 2h: target 0.5238 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
 | STRK | 30m | Inverse H&S | confirmed | Inverse H&S 30m at the top of the 1h range 0.03955–0.04672: breakout risk, range target ↑ 0.05389 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=30) |
-| ORDI | 30m | Inverse H&S | forming | Inverse H&S 30m at the top of the 30m range 1.92–2.00: breakout risk, range target ↑ 2.09<br>Inverse H&S 30m at the top of the 30m range 1.92–2.01: breakout risk, range target ↑ 2.09 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ORDIUSDT&interval=30) |
 | O | 30m | Bear Pennant | confirmed | Bear Pennant 30m inside confirmed Double Top 2h: target 0.5238 still 33.2% away | [TV](https://www.tradingview.com/chart/?symbol=COINBASE:OUSD&interval=30) |
 | ORDI | 30m | Triple Bottom | confirmed | Triple Bottom 30m at the top of the 30m range 1.92–2.00: breakout risk, range target ↑ 2.09<br>Triple Bottom 30m at the top of the 30m range 1.92–2.01: breakout risk, range target ↑ 2.09 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ORDIUSDT.P&interval=30) |
 | LPT | 30m | Bear Flag | confirmed | Bear Flag 30m inside confirmed Double Top 30m: target 0.7480 still 2.7% away<br>Bear Flag 30m at the bottom of the 30m range 0.7660–0.7960: breakdown risk, range target ↓ 0.7360 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LPTUSDT.P&interval=30) |
@@ -245,11 +245,11 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | NMR | 1h | 🔴 Bear Flag | 14 Dec 21:00 | 7.67 | 6.97 | 7.80 | 5/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=60) |
 | FIL | 1h | 🔴 Double Top🔥 | 14 Dec 17:00 | 0.3961 | 0.3819 | 0.4103 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:FILUSDT.P&interval=60) |
 | TRUMP | 30m | 🔴 Double Top | 19 Dec 17:00 | 0.7814 | 0.7579 | 0.8049 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:TRUMPUSDT.P&interval=30) |
-| O | 30m | 🔴 Bear Flag | 19 Dec 03:00 | 0.6551 | 0.07748 | 0.8340 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
+| O | 30m | 🔴 Bear Flag | 19 Dec 03:00 | 0.6552 | 0.07748 | 0.8340 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
 | O | 30m | 🔴 Triple Top | 19 Dec 03:00 | 0.6521 | 0.4702 | 0.8340 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
 | STRK | 30m | 🟢 Inverse H&S | 19 Dec 02:00 | 0.04628 | 0.05220 | 0.04033 | 2/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=30) |
 
-## ⏳ Forming (180)
+## ⏳ Forming (181)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -399,9 +399,9 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | BTW | 1h | 🟢 Triple Bottom | 17 Dec 18:00 | 3.82 | 4.40 | 3.23 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BTWUSDT.P&interval=60) |
 | BCH | 1h | 🔴 Double Top | 15 Dec 20:00 | 178.34 | 173.39 | 183.29 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BCHUSDT.P&interval=60) |
 | HYPE | 1h | 🔴 Double Top | 09 Dec 23:00 | 61.40 | 57.81 | 64.99 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:HYPEUSDT.P&interval=60) |
-| NMR | 30m | 🟢 Inverse H&S | 19 Dec 13:30 | 9.86 | 10.32 | 9.01 | 4/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=30) |
+| GIGGLE | 30m | 🔴 Head & Shoulders | 19 Dec 16:30 | 18.15 | 17.83 | 18.67 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=30) |
+| NMR | 30m | 🟢 Inverse H&S | 19 Dec 13:30 | 9.87 | 10.33 | 9.01 | 4/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=30) |
 | GIGGLE | 30m | 🔴 Triple Top🔥 | 19 Dec 08:00 | 18.04 | 17.41 | 18.67 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=30) |
-| ORDI | 30m | 🟢 Inverse H&S | 18 Dec 23:30 | 2.47 | 2.57 | 2.18 | 2/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ORDIUSDT&interval=30) |
 | BARD | 30m | 🟢 Triple Bottom | 17 Dec 14:00 | 0.08418 | 0.09336 | 0.07500 | 1/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BARDUSDT.P&interval=30) |
 
 ## 🎯 Hit target in the last 72h (61)
