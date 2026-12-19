@@ -1,10 +1,10 @@
 # Pattern scanner log
 
-Updated **19 Dec 23:08 UTC** · 81 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h
+Updated **19 Dec 23:37 UTC** · 81 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
-## 🔥 Stacks (134)
+## 🔥 Stacks (132)
 
 | Coin | TF | Setup | Status | Why | Chart |
 |---|---|---|---|---|---|
@@ -64,10 +64,10 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | O | 30m | Bear Flag | confirmed | Bear Flag 30m inside confirmed Double Top 2h: target 0.5238 still 16.0% away<br>Bear Flag 30m inside confirmed Bear Pennant 30m: target 0.2796 still 55.1% away<br>Bear Flag 30m inside confirmed Triple Top 30m: target 0.4702 still 24.6% away | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
 | O | 30m | Triple Top | confirmed | Triple Top 30m in the pullback zone of confirmed Double Top 2h: target 0.5238 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OUSDT.P&interval=30) |
 | STRK | 30m | Inverse H&S | confirmed | Inverse H&S 30m at the top of the 1h range 0.03955–0.04672: breakout risk, range target ↑ 0.05389 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=30) |
-| O | 30m | Bear Pennant | confirmed | Bear Pennant 30m inside confirmed Double Top 2h: target 0.5238 still 33.2% away | [TV](https://www.tradingview.com/chart/?symbol=COINBASE:OUSD&interval=30) |
 | LPT | 30m | Bear Flag | confirmed | Bear Flag 30m inside confirmed Double Top 30m: target 0.7480 still 2.7% away<br>Bear Flag 30m at the bottom of the 30m range 0.7660–0.7960: breakdown risk, range target ↓ 0.7360 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LPTUSDT.P&interval=30) |
 | VVV | 30m | Double Top | confirmed | Double Top 30m at the bottom of the 30m range 25.65–26.93: breakdown risk, range target ↓ 24.36 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:VVVUSDT.P&interval=30) |
 | BARD | 30m | Triple Bottom | forming | Triple Bottom 30m at the low of the 30m range 0.07500–0.08418: long back to 0.08418 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BARDUSDT.P&interval=30) |
+| APE | 30m | Bull Pennant | confirmed | Bull Pennant 30m inside confirmed Inverse H&S 2h: target 0.05439 still 6.0% away | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:APEUSDT&interval=30) |
 
 ## 🎯 Near target — watch for reversal (21)
 
@@ -95,7 +95,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | BCH | 15m | 🟢 Inverse H&S | 19 Dec 07:45 | 182.45 | 189.13 | 177.62 | 4/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BCHUSDT.P&interval=15) |
 | WLD | 15m | 🟢 Double Bottom | 13 Dec 23:00 | 0.2070 | 0.2102 | 0.2038 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:WLDUSDT.P&interval=15) |
 
-## ✅ Confirmed (neckline broken) (203)
+## ✅ Confirmed (neckline broken) (201)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -398,14 +398,14 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | BTW | 1h | 🟢 Triple Bottom | 17 Dec 18:00 | 3.82 | 4.40 | 3.23 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BTWUSDT.P&interval=60) |
 | BCH | 1h | 🔴 Double Top | 15 Dec 20:00 | 178.34 | 173.39 | 183.29 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BCHUSDT.P&interval=60) |
 | HYPE | 1h | 🔴 Double Top | 09 Dec 23:00 | 61.40 | 57.81 | 64.99 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:HYPEUSDT.P&interval=60) |
-| NMR | 30m | 🟢 Inverse H&S | 19 Dec 13:30 | 9.95 | 10.41 | 9.01 | 4/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=30) |
+| NMR | 30m | 🟢 Inverse H&S | 19 Dec 13:30 | 9.96 | 10.42 | 9.01 | 4/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=30) |
 | GIGGLE | 30m | 🔴 Triple Top🔥 | 19 Dec 08:00 | 18.04 | 17.41 | 18.67 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=30) |
 | BARD | 30m | 🟢 Triple Bottom | 17 Dec 14:00 | 0.08418 | 0.09336 | 0.07500 | 1/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BARDUSDT.P&interval=30) |
 | BCH | 30m | 🔴 Double Top | 15 Dec 20:30 | 178.34 | 173.39 | 183.29 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BCHUSDT.P&interval=30) |
 | SOL | 30m | 🟢 Inverse H&S⚠️ | 13 Dec 12:00 | 60.18 | 61.39 | 56.79 | 5/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOLUSDT.P&interval=30) |
 | TRB | 30m | 🔴 Triple Top | 12 Dec 08:00 | 11.94 | 11.73 | 12.15 | 3/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:TRBUSDT.P&interval=30) |
 
-## 🎯 Hit target in the last 72h (63)
+## 🎯 Hit target in the last 72h (62)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -426,7 +426,6 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | QUANT | 1h | 🟢 Inverse H&S 🎯 | 19 Dec 01:00 | 116.74 | 125.18 | 113.90 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:QUANTUSDT.P&interval=60) |
 | WLD | 1h | 🟢 Double Bottom 🎯 | 19 Dec 01:00 | 0.2301 | 0.2418 | 0.2184 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:WLDUSDT.P&interval=60) |
 | AXS | 1h | 🟢 Double Bottom 🎯 | 19 Dec 01:00 | 0.5372 | 0.5510 | 0.5234 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:AXSUSDT.P&interval=60) |
-| QUANT | 1h | 🟢 Double Bottom 🎯 | 18 Dec 20:00 | 118.80 | 122.90 | 114.70 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:QUANTUSDT.P&interval=60) |
 | OP | 1h | 🟢 Double Bottom 🎯 | 17 Dec 14:00 | 0.06285 | 0.06543 | 0.06027 | 2/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OPUSDT.P&interval=60) |
 | INJ | 30m | 🟢 Triple Bottom 🎯 | 19 Dec 21:00 | 5.09 | 5.16 | 5.02 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:INJUSDT&interval=30) |
 | LPT | 30m | 🔴 Double Top🔥 🎯 | 19 Dec 18:30 | 0.7767 | 0.7617 | 0.7917 | 2/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LPTUSDT&interval=30) |
