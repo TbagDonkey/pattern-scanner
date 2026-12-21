@@ -1,6 +1,6 @@
 # Stocks & indexes log
 
-Updated **21 Dec 17:11 UTC** · 68 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h
+Updated **21 Dec 17:49 UTC** · 68 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
@@ -314,7 +314,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | CRWV | 15m | 🔴 Head & Shoulders | 10 Dec 16:45 | 42.75 | 40.14 | 47.29 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:CRWVUSDT.P&interval=15) |
 | SKHY | 15m | 🟢 Double Bottom | 10 Dec 10:00 | 133.38 | 137.19 | 129.57 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SKHYUSDT.P&interval=15) |
 
-## 🎯 Hit target in the last 72h (34)
+## 🎯 Hit target in the last 72h (33)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -337,7 +337,6 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | XPD | 30m | 🟢 Rectangle 🎯 | 20 Dec 23:00 | 926.30–928.60 | 930.90 | 926.30 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:XPDUSDT.P&interval=30) |
 | MINIMAX | 30m | 🟢 Double Bottom🔥 🎯 | 20 Dec 23:00 | 28.92 | 29.19 | 28.65 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:MINIMAXUSDT.P&interval=30) |
 | BZ | 30m | 🔴 Rectangle 🎯 | 20 Dec 20:30 | 88.10–88.23 | 87.97 | 88.23 | – | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:BZUSDT.P&interval=30) |
-| CL | 30m | 🔴 Double Top 🎯 | 20 Dec 14:30 | 81.05 | 80.95 | 81.15 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:CLUSDT.P&interval=30) |
 | QQQ | 30m | 🟢 Bull Flag 🎯 | 19 Dec 00:30 | 643.17 | 680.32 | 660.67 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:QQQUSDT.P&interval=30) |
 | TQQQ | 30m | 🟢 Bull Flag 🎯 | 18 Dec 20:30 | 46.42 | 53.90 | 49.75 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:TQQQUSDT.P&interval=30) |
 | ANTHROPIC | 15m | 🔴 Double Top 🎯 | 21 Dec 14:30 | 150.42 | 147.97 | 152.87 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:ANTHROPICUSDT.P&interval=15) |
