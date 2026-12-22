@@ -1,10 +1,10 @@
 # Pattern scanner log
 
-Updated **22 Dec 05:04 UTC** · 73 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h
+Updated **22 Dec 05:55 UTC** · 73 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
-## 🔥 Stacks (181)
+## 🔥 Stacks (183)
 
 | Coin | TF | Setup | Status | Why | Chart |
 |---|---|---|---|---|---|
@@ -65,9 +65,9 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | BNB | 30m | Double Bottom | confirmed | Double Bottom 30m at the Triple Top 30m target 415.09: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:BNBUSDT.P&interval=30) |
 | LTC | 30m | Triple Bottom | confirmed | Triple Bottom 30m in the pullback zone of confirmed Inverse H&S 1h: target 45.00<br>Triple Bottom 30m at the Head & Shoulders 30m target 40.91: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:LTCUSDT.P&interval=30) |
 | BNB | 30m | Inverse H&S | confirmed | Inverse H&S 30m at the Triple Top 30m target 415.09: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:BNBUSDT.P&interval=30) |
+| HYPE | 30m | Double Bottom | forming | Double Bottom 30m at the Double Top 1h target 63.77: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:HYPEUSDT.P&interval=30) |
+| SUI | 30m | Double Bottom | forming | Double Bottom 30m in the pullback zone of confirmed Inverse H&S 4h: target 0.6526<br>Double Bottom 30m at the Head & Shoulders 2h target 0.5511: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:SUIUSDT.P&interval=30) |
 | LPT | 30m | Double Top | confirmed | Double Top 30m at the bottom of the 30m range 0.7660–0.7960: breakdown risk, range target ↓ 0.7360 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LPTUSDT.P&interval=30) |
-| DASH | 30m | Double Bottom | forming | Double Bottom 30m in the pullback zone of confirmed Bull Flag 1h: target 31.93 | [TV](https://www.tradingview.com/chart/?symbol=OKX:DASHUSDT.P&interval=30) |
-| ORDI | 30m | Double Bottom | forming | Double Bottom 30m at the top of the 30m range 1.92–2.00: breakout risk, range target ↑ 2.09<br>Double Bottom 30m at the top of the 30m range 1.92–2.01: breakout risk, range target ↑ 2.09 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ORDIUSDT.P&interval=30) |
 
 ## 🎯 Near target — watch for reversal (34)
 
@@ -108,7 +108,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | AR | 15m | 🔴 Head & Shoulders | 20 Dec 22:30 | 2.16 | 2.07 | 2.21 | 2/9 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:ARUSDT&interval=15) |
 | WLD | 15m | 🟢 Double Bottom | 13 Dec 23:00 | 0.2070 | 0.2102 | 0.2038 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:WLDUSDT.P&interval=15) |
 
-## ✅ Confirmed (neckline broken) (235)
+## ✅ Confirmed (neckline broken) (237)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -418,7 +418,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | SOL | 2h | 🔴 Double Top | 13 Dec 04:00 | 56.79 | 54.89 | 58.69 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOLUSDT.P&interval=120) |
 | BERA | 2h | 🟢 Double Bottom | 13 Dec 00:00 | 0.06783 | 0.07179 | 0.06387 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:BERAUSDT.P&interval=120) |
 
-## 🎯 Hit target in the last 72h (99)
+## 🎯 Hit target in the last 72h (98)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -520,7 +520,6 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | LTC | 15m | 🟢 Triple Bottom 🎯 | 19 Dec 20:45 | 43.38 | 44.08 | 42.68 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LTCUSDT.P&interval=15) |
 | SOL | 15m | 🔴 Double Top🔥 🎯 | 19 Dec 17:30 | 59.93 | 59.19 | 60.67 | 5/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOLUSDT.P&interval=15) |
 | TAO | 15m | 🟢 Inverse H&S 🎯 | 19 Dec 07:00 | 169.88 | 175.80 | 160.80 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:TAOUSDT&interval=15) |
-| ICP | 15m | 🟢 Inverse H&S 🎯 | 19 Dec 05:15 | 1.49 | 1.54 | 1.46 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ICPUSDT.P&interval=15) |
 
 ---
 🔥 pattern is itself an RSI divergence · ⚠️ counter-trend on that timeframe · Conf = exchanges/markets showing the same pattern (checked when an alert fires)
