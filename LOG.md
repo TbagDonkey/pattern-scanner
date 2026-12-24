@@ -1,10 +1,10 @@
 # Pattern scanner log
 
-Updated **24 Dec 14:56 UTC** · 70 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m
+Updated **24 Dec 15:37 UTC** · 70 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
-## 🔥 Stacks (223)
+## 🔥 Stacks (224)
 
 | Coin | TF | Setup | Status | Why | Chart |
 |---|---|---|---|---|---|
@@ -69,7 +69,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | OKB | 1h | Bull Flag | confirmed | Bull Flag 1h inside confirmed Inverse H&S 2h: target 87.85 still 7.4% away<br>Bull Flag 1h inside confirmed Double Bottom 4h: target 87.62 still 7.2% away<br>Bull Flag 1h at the top of the 2h range 76.14–82.79: breakout risk, range target ↑ 89.44 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:OKBUSDT.P&interval=60) |
 | YFI | 1h | Bull Flag | confirmed | Bull Flag 1h inside confirmed Bull Flag 1h: target 1,654.8 still 13.1% away<br>Bull Flag 1h inside confirmed Inverse H&S 4h: target 1,665.1 still 13.8% away | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:YFIUSDT&interval=60) |
 
-## 🎯 Near target — watch for reversal (32)
+## 🎯 Near target — watch for reversal (31)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -99,14 +99,13 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | SOL | 30m | 🟢 Double Bottom | 24 Dec 13:00 | 59.41 | 60.94 | 57.88 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOLUSDT.P&interval=30) |
 | AXS | 30m | 🟢 Double Bottom | 24 Dec 13:00 | 0.5295 | 0.5456 | 0.5134 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:AXSUSDT.P&interval=30) |
 | LIT | 30m | 🟢 Bull Pennant | 24 Dec 12:00 | 2.28 | 2.55 | 2.26 | 1/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LITUSDT&interval=30) |
-| STRK | 30m | 🟢 Inverse H&S | 24 Dec 11:30 | 0.05629 | 0.06116 | 0.05342 | 4/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=30) |
 | BARD | 30m | 🔴 Head & Shoulders | 21 Dec 17:00 | 0.08742 | 0.07429 | 0.09051 | 2/8 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:BARDUSDT.P&interval=30) |
-| BNB | 15m | 🟢 Bull Pennant | 24 Dec 08:30 | 450.02 | 465.49 | 452.25 | 5/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BNBUSDT&interval=15) |
+| BCH | 15m | 🟢 Rectangle | 24 Dec 14:45 | 181.26–183.89 | 186.52 | 181.26 | 2/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BCHUSDT.P&interval=15) |
 | BARD | 15m | 🔴 Double Top | 21 Dec 13:45 | 0.07940 | 0.07830 | 0.08050 | 1/8 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:BARDUSDT&interval=15) |
 | AR | 15m | 🔴 Head & Shoulders | 20 Dec 22:30 | 2.16 | 2.07 | 2.21 | 2/9 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:ARUSDT&interval=15) |
 | WLD | 15m | 🟢 Double Bottom | 13 Dec 23:00 | 0.2070 | 0.2102 | 0.2038 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:WLDUSDT.P&interval=15) |
 
-## ✅ Confirmed (neckline broken) (250)
+## ✅ Confirmed (neckline broken) (253)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -255,13 +254,13 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | NEAR | 2h | 🔴 Double Top | 10 Dec 14:00 | 2.71 | 2.38 | 3.04 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NEARUSDT.P&interval=120) |
 | O | 2h | 🔴 Double Top⚠️ | 23 Nov 10:00 | 0.5792 | 0.5238 | 0.6346 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=COINBASE:OUSD&interval=120) |
 | STRK | 1h | 🟢 Triple Bottom | 24 Dec 08:00 | 0.05714 | 0.06214 | 0.05214 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=60) |
-| OKB | 1h | 🟢 Bull Flag | 24 Dec 05:00 | 81.95 | 87.22 | 80.33 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OKBUSDT.P&interval=60) |
+| OKB | 1h | 🟢 Bull Flag | 24 Dec 05:00 | 81.93 | 87.22 | 80.33 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OKBUSDT.P&interval=60) |
 | OP | 1h | 🟢 Double Bottom | 23 Dec 17:00 | 0.06360 | 0.06599 | 0.06121 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OPUSDT.P&interval=60) |
 | RIVER | 1h | 🟢 Inverse H&S | 23 Dec 11:00 | 1.14 | 1.34 | 1.04 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=KRAKEN:RIVERUSD&interval=60) |
 | STRK | 1h | 🔴 Double Top⚠️ | 23 Dec 10:00 | 0.05310 | 0.04833 | 0.05787 | 5/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=60) |
 | GIGGLE | 1h | 🟢 Inverse H&S | 22 Dec 21:00 | 18.54 | 19.89 | 17.43 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=60) |
 
-## ⏳ Forming (302)
+## ⏳ Forming (301)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -416,7 +415,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | COAI | 4h | 🔴 Double Top | 18 Dec 12:00 | 0.1587 | 0.1246 | 0.1928 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:COAIUSDT.P&interval=240) |
 | OKB | 4h | 🔴 Head & Shoulders | 17 Dec 16:00 | 72.17 | 61.97 | 88.68 | 2/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OKBUSDT.P&interval=240) |
 
-## 🎯 Hit target in the last 72h (110)
+## 🎯 Hit target in the last 72h (113)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -429,6 +428,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | AVAX | 2h | 🔴 Head & Shoulders 🎯 | 21 Dec 20:00 | 6.03 | 5.72 | 6.13 | 4/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:AVAXUSDT.P&interval=120) |
 | INJ | 2h | 🔴 Double Top 🎯 | 21 Dec 20:00 | 5.00 | 4.79 | 5.22 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:INJUSDT.P&interval=120) |
 | DASH | 2h | 🔴 Double Top 🎯 | 21 Dec 16:00 | 28.71 | 27.71 | 29.71 | 4/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:DASHUSDT.P&interval=120) |
+| ICP | 1h | 🟢 Inverse H&S 🎯 | 24 Dec 12:00 | 1.43 | 1.47 | 1.41 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:ICPUSDT&interval=60) |
 | OKB | 1h | 🟢 Double Bottom 🎯 | 24 Dec 09:00 | 82.44 | 84.55 | 80.33 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OKBUSDT.P&interval=60) |
 | BERA | 1h | 🟢 Double Bottom 🎯 | 24 Dec 09:00 | 0.06480 | 0.06650 | 0.06310 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:BERAUSDT.P&interval=60) |
 | AAVE | 1h | 🟢 Double Bottom 🎯 | 24 Dec 09:00 | 91.52 | 94.51 | 88.53 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:AAVEUSDT.P&interval=60) |
@@ -442,6 +442,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | HYPE | 1h | 🔴 Double Top🔥 🎯 | 22 Dec 05:00 | 66.06 | 63.77 | 68.35 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:HYPEUSDT.P&interval=60) |
 | INJ | 1h | 🔴 Double Top 🎯 | 21 Dec 20:00 | 5.01 | 4.79 | 5.22 | 5/10 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:INJUSDT.P&interval=60) |
 | KSM | 1h | 🔴 Head & Shoulders 🎯 | 21 Dec 16:00 | 2.10 | 1.98 | 2.12 | 3/9 | [TV](https://www.tradingview.com/chart/?symbol=OKX:KSMUSDT.P&interval=60) |
+| STRK | 30m | 🟢 Inverse H&S 🎯 | 24 Dec 14:00 | 0.05629 | 0.06116 | 0.05342 | 4/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:STRKUSDT.P&interval=30) |
 | BTC | 30m | 🟢 Inverse H&S 🎯 | 24 Dec 13:00 | 47,300.1 | 48,576.0 | 46,815.0 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BTCUSDT.P&interval=30) |
 | ICP | 30m | 🟢 Inverse H&S 🎯 | 24 Dec 13:00 | 1.43 | 1.47 | 1.41 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:ICPUSDT.P&interval=30) |
 | ICP | 30m | 🟢 Inverse H&S 🎯 | 24 Dec 12:30 | 1.43 | 1.47 | 1.41 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:ICPUSDT&interval=30) |
@@ -467,7 +468,9 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | INJ | 30m | 🔴 Head & Shoulders 🎯 | 21 Dec 20:00 | 5.01 | 4.80 | 5.21 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:INJUSDT&interval=30) |
 | DASH | 30m | 🔴 Head & Shoulders 🎯 | 21 Dec 20:00 | 28.63 | 27.62 | 29.49 | 7/9 | [TV](https://www.tradingview.com/chart/?symbol=OKX:DASHUSDT.P&interval=30) |
 | INJ | 30m | 🔴 Double Top 🎯 | 21 Dec 20:00 | 5.01 | 4.79 | 5.22 | 4/10 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:INJUSDT.P&interval=30) |
-| COMP | 30m | 🔴 Bear Flag 🎯 | 21 Dec 15:30 | 10.23 | 9.28 | 9.94 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:COMPUSDT.P&interval=30) |
+| BNB | 15m | 🟢 Bull Pennant 🎯 | 24 Dec 14:45 | 449.71 | 465.49 | 452.25 | 5/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BNBUSDT&interval=15) |
+| DASH | 15m | 🟢 Rectangle 🎯 | 24 Dec 14:45 | 28.79–29.25 | 29.71 | 28.79 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:DASHUSDT&interval=15) |
+| SUI | 15m | 🟢 Inverse H&S 🎯 | 24 Dec 14:45 | 0.5767 | 0.5838 | 0.5705 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:SUIUSDT.P&interval=15) |
 | BNB | 15m | 🟢 Bull Pennant 🎯 | 24 Dec 13:30 | 450.23 | 465.18 | 451.92 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BNBUSDT.P&interval=15) |
 | BTC | 15m | 🟢 Inverse H&S 🎯 | 24 Dec 13:00 | 47,297.1 | 48,572.4 | 46,815.0 | 6/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BTCUSDT.P&interval=15) |
 | AXS | 15m | 🟢 Inverse H&S 🎯 | 24 Dec 13:00 | 0.5296 | 0.5425 | 0.5221 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:AXSUSDT.P&interval=15) |
@@ -500,7 +503,6 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | BTW | 15m | 🔴 Double Top 🎯 | 23 Dec 15:15 | 0.9062 | 0.8105 | 1.00 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BTWUSDT.P&interval=15) |
 | DOT | 15m | 🔴 Double Top🔥 🎯 | 23 Dec 15:15 | 0.5453 | 0.5374 | 0.5532 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:DOTUSDT.P&interval=15) |
 | LPT | 15m | 🔴 Head & Shoulders 🎯 | 23 Dec 15:15 | 0.7185 | 0.7034 | 0.7253 | 3/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:LPTUSDT.P&interval=15) |
-| BNB | 15m | 🔴 Double Top 🎯 | 23 Dec 14:30 | 449.14 | 445.01 | 453.27 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:BNBUSDT.P&interval=15) |
 | HYPE | 15m | 🔴 Triple Top 🎯 | 23 Dec 14:30 | 66.14 | 65.30 | 66.99 | 5/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:HYPEUSDT.P&interval=15) |
 | SOL | 15m | 🔴 Triple Top 🎯 | 23 Dec 14:30 | 58.77 | 58.11 | 59.43 | 2/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOLUSDT&interval=15) |
 | RIVER | 15m | 🟢 Inverse H&S 🎯 | 23 Dec 13:00 | 1.17 | 1.26 | 1.07 | 1/3 | [TV](https://www.tradingview.com/chart/?symbol=KRAKEN:RIVERUSD&interval=15) |
