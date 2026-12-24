@@ -1,6 +1,6 @@
 """SETUPS.csv: one row per live 2h+ setup with entry zone, stop and target, for Google Sheets (IMPORTDATA) or GitHub.
 
-Rules (Terry's):
+Rules:
 - Target = measured move from the neckline. Stop = slightly beyond the highs / right shoulder / opposite range edge.
 - Confirmed: enter on the pullback, ideally the 0.618-0.65 of the move off the neckline; before price has
   extended, the zone is the neckline retest. H&S: part on the break, add toward the right shoulder.
