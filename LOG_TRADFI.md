@@ -1,10 +1,10 @@
 # Stocks & indexes log
 
-Updated **29 Dec 16:17 UTC** · 78 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h, 2h, 4h
+Updated **29 Dec 17:14 UTC** · 78 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
-## 🔥 Stacks (106)
+## 🔥 Stacks (105)
 
 | Coin | TF | Setup | Status | Why | Chart |
 |---|---|---|---|---|---|
@@ -64,10 +64,10 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | CL | 30m | Head & Shoulders | forming | Head & Shoulders 30m in the pullback zone of confirmed Head & Shoulders 4h: target 75.07<br>Head & Shoulders 30m in the pullback zone of confirmed Double Top 1h (at the 0.618–0.65): target 80.10 | [TV](https://www.tradingview.com/chart/?symbol=OKX:CLUSDT.P&interval=30) |
 | CRWV | 30m | Triple Bottom | confirmed | Triple Bottom 30m in the pullback zone of confirmed Inverse H&S 2h: target 52.97 | [TV](https://www.tradingview.com/chart/?symbol=OKX:CRWVUSDT.P&interval=30) |
 | USAR | 15m | Bull Flag | near target | Bull Flag 15m at the top of the 15m range 6.47–6.59: breakout risk, range target ↑ 6.71<br>Bull Flag 15m at the top of the 30m range 6.20–7.16: breakout risk, range target ↑ 8.11 | [TV](https://www.tradingview.com/chart/?symbol=OKX:USARUSDT.P&interval=15) |
-| XAG | 15m | Head & Shoulders | confirmed | Head & Shoulders 15m at the bottom of the 15m range 43.77–43.86: breakdown risk, range target ↓ 43.68 | [TV](https://www.tradingview.com/chart/?symbol=OKX:XAGUSDT.P&interval=15) |
 | SOXS | 15m | Triple Bottom | forming | Triple Bottom 15m at the Head & Shoulders 4h target 31.50: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOXSUSDT.P&interval=15) |
 | MSTR | 15m | Head & Shoulders | forming | Head & Shoulders 15m in the pullback zone of confirmed Bear Flag 30m: target 57.23 | [TV](https://www.tradingview.com/chart/?symbol=OKX:MSTRUSDT.P&interval=15) |
 | SOXS | 15m | Bull Pennant | confirmed | Bull Pennant 15m inside confirmed Rectangle 15m: target 58.47 still 48.4% away<br>Bull Pennant 15m at the Head & Shoulders 4h target 31.50: reversal setup | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOXSUSDT.P&interval=15) |
+| XPT | 15m | Bull Pennant | confirmed | Bull Pennant 15m inside confirmed Bull Flag 15m: target 1,399.4 still 0.2% away<br>Bull Pennant 15m inside confirmed Bull Flag 30m: target 1,403.9 still 0.5% away | [TV](https://www.tradingview.com/chart/?symbol=OKX:XPTUSDT.P&interval=15) |
 
 ## 🎯 Near target — watch for reversal (17)
 
@@ -89,9 +89,9 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | SKHY | 2h | 🔴 Rectangle | 28 Dec 12:00 | 122.77–128.42 | 117.12 | 128.42 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SKHYUSDT.P&interval=120) |
 | SNXX | 2h | 🟢 Double Bottom | 24 Dec 14:00 | 14.95 | 16.30 | 13.59 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SNXXUSDT.P&interval=120) |
 | BZ | 1h | 🔴 Head & Shoulders⚠️ | 15 Dec 16:00 | 85.08 | 81.19 | 90.27 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BZUSDT.P&interval=60) |
-| USAR | 15m | 🟢 Bull Flag | 29 Dec 14:45 | 6.65 | 7.91 | 6.77 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:USARUSDT.P&interval=15) |
+| USAR | 15m | 🟢 Bull Flag | 29 Dec 14:45 | 6.63 | 7.91 | 6.77 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:USARUSDT.P&interval=15) |
 
-## ✅ Confirmed (neckline broken) (123)
+## ✅ Confirmed (neckline broken) (122)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
@@ -196,7 +196,6 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | MINIMAX | 30m | 🟢 Inverse H&S⚠️ | 17 Dec 01:30 | 28.16 | 30.97 | 25.47 | 1/4 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:MINIMAXUSDT.P&interval=30) |
 | NBIS | 30m | 🔴 Bear Flag | 11 Dec 14:30 | 87.19 | 73.46 | 92.86 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NBISUSDT.P&interval=30) |
 | CRWV | 30m | 🟢 Triple Bottom⚠️ | 09 Dec 22:00 | 47.50 | 51.66 | 43.34 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:CRWVUSDT.P&interval=30) |
-| XAG | 15m | 🔴 Head & Shoulders | 29 Dec 12:30 | 42.36 | 41.68 | 42.72 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:XAGUSDT.P&interval=15) |
 | SOXS | 15m | 🟢 Bull Pennant | 28 Dec 05:15 | 39.16 | 42.34 | 38.39 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOXSUSDT.P&interval=15) |
 | XPT | 15m | 🟢 Bull Pennant | 27 Dec 11:45 | 1,395.9 | 1,399.8 | 1,395.7 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:XPTUSDT.P&interval=15) |
 | SKHY | 15m | 🔴 Bear Flag | 25 Dec 02:15 | 130.27 | 121.20 | 125.34 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SKHYUSDT.P&interval=15) |
@@ -387,11 +386,11 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | CL | 30m | 🔴 Head & Shoulders 🎯 | 28 Dec 15:30 | 80.92 | 79.53 | 81.45 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:CLUSDT.P&interval=30) |
 | XAG | 30m | 🟢 Inverse H&S 🎯 | 27 Dec 19:00 | 42.85 | 42.92 | 42.78 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:XAGUSDT.P&interval=30) |
 | BZ | 30m | 🟢 Double Bottom 🎯 | 26 Dec 19:30 | 88.29 | 88.44 | 88.14 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BZUSDT.P&interval=30) |
+| XAG | 15m | 🔴 Head & Shoulders 🎯 | 29 Dec 16:00 | 42.36 | 41.68 | 42.72 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:XAGUSDT.P&interval=15) |
 | CRML | 15m | 🟢 Bull Flag 🎯 | 29 Dec 15:30 | 3.19 | 4.50 | 3.44 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:CRMLUSDT.P&interval=15) |
 | SOXL | 15m | 🔴 Double Top 🎯 | 29 Dec 14:30 | 39.16 | 37.96 | 40.36 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOXLUSDT.P&interval=15) |
 | MUU | 15m | 🔴 Head & Shoulders 🎯 | 29 Dec 13:30 | 13.03 | 12.54 | 13.12 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:MUUUSDT.P&interval=15) |
 | USAR | 15m | 🟢 Double Bottom🔥 🎯 | 29 Dec 13:15 | 6.89 | 7.03 | 6.76 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:USARUSDT.P&interval=15) |
-| CL | 15m | 🔴 Head & Shoulders 🎯 | 28 Dec 15:30 | 80.92 | 79.53 | 81.45 | – | [TV](https://www.tradingview.com/chart/?symbol=OKX:CLUSDT.P&interval=15) |
 | SOXL | 15m | 🟢 Inverse H&S 🎯 | 28 Dec 15:00 | 36.79 | 38.35 | 35.46 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOXLUSDT.P&interval=15) |
 | SOXS | 15m | 🔴 Bear Flag 🎯 | 27 Dec 21:15 | 37.35 | 36.89 | 37.54 | 2/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:SOXSUSDT.P&interval=15) |
 | XAG | 15m | 🟢 Inverse H&S 🎯 | 27 Dec 19:15 | 42.85 | 42.92 | 42.78 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:XAGUSDT.P&interval=15) |
