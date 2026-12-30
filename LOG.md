@@ -1,10 +1,10 @@
 # Pattern scanner log
 
-Updated **30 Dec 23:25 UTC** · 81 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m, 1h
+Updated **30 Dec 23:57 UTC** · 81 coins (OKX perp ≥ 8M 24h volume) · timeframes scanned this run: 15m, 30m
 
 Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget perp · 🟢 Hyperliquid perp · 🔴 Bybit spot · 🔴 Binance spot · 🟢 OKX spot · 🟢 Coinbase spot · 🟢 Kraken spot
 
-## 🔥 Stacks (333)
+## 🔥 Stacks (330)
 
 | Coin | TF | Setup | Status | Why | Chart |
 |---|---|---|---|---|---|
@@ -99,7 +99,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | OP | 2h | 🔴 Triple Top | 09 Dec 18:00 | 0.06282 | 0.05794 | 0.06770 | 3/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:OPUSDT.P&interval=120) |
 | BCH | 1h | 🟢 Double Bottom | 27 Dec 17:00 | 186.80 | 190.78 | 182.82 | 4/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:BCHUSDT.P&interval=60) |
 | NMR | 1h | 🔴 Double Top | 15 Dec 06:00 | 7.70 | 7.21 | 8.19 | 2/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:NMRUSDT.P&interval=60) |
-| ENS | 30m | 🟢 Inverse H&S⚠️ | 30 Dec 08:30 | 2.81 | 2.88 | 2.76 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ENSUSDT.P&interval=30) |
+| ENS | 30m | 🟢 Inverse H&S | 30 Dec 08:30 | 2.81 | 2.88 | 2.76 | 1/6 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ENSUSDT.P&interval=30) |
 | GIGGLE | 30m | 🟢 Inverse H&S⚠️ | 30 Dec 05:00 | 17.58 | 18.49 | 17.39 | 1/2 | [TV](https://www.tradingview.com/chart/?symbol=OKX:GIGGLEUSDT.P&interval=30) |
 | ZEN | 30m | 🟢 Double Bottom | 29 Dec 03:30 | 3.22 | 3.30 | 3.14 | 2/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:ZENUSDT.P&interval=30) |
 | BARD | 30m | 🔴 Head & Shoulders | 21 Dec 17:00 | 0.08742 | 0.07429 | 0.09051 | 2/8 | [TV](https://www.tradingview.com/chart/?symbol=BYBIT:BARDUSDT.P&interval=30) |
@@ -265,7 +265,7 @@ Venues: 🔴 Bybit perp · 🔴 Binance perp · 🟢 OKX perp · 🟢 Bitget per
 | YFI | 2h | 🟢 Double Bottom🔥 | 30 Dec 08:00 | 1,431.0 | 1,474.0 | 1,388.0 | 1/4 | [TV](https://www.tradingview.com/chart/?symbol=OKX:YFIUSDT&interval=120) |
 | METIS | 2h | 🟢 Inverse H&S | 30 Dec 06:00 | 1.94 | 2.16 | 1.66 | 2/5 | [TV](https://www.tradingview.com/chart/?symbol=OKX:METISUSDT.P&interval=120) |
 
-## ⏳ Forming (386)
+## ⏳ Forming (383)
 
 | Coin | TF | Pattern | Since | Neck / range | Target | Invalid | Conf | Chart |
 |---|---|---|---|---|---|---|---|---|
